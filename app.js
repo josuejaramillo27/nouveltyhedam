@@ -42,9 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const OFFICIAL_FF_SCORING = {
     killPoints: 1,
     placementPoints: {
-      1: 12, 2: 9, 3: 8, 4: 7, 5: 6, 6: 5,
-      7: 4, 8: 3, 9: 2, 10: 1, 11: 0, 12: 0
-    }
+      1: 15, 2: 12, 3: 10, 4: 8, 5: 7, 6: 6,
+      7: 5, 8: 4, 9: 3, 10: 2,
+      11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0,
+      17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0,
+      23: 0, 24: 0
+    },
+    mostKillsBonusEnabled: false,
+    mostKillsBonusPoints: 3
   };
 
   const DEFAULT_FF_RULES = [
@@ -107,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
       status: 'todos',
       region: 'todas',
       mode: 'todos',
+      platform: 'todos',
       cost: 'todos',
       search: ''
     },
@@ -164,6 +170,37 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function iconSvg(name, size = 15) {
+    const shapes = {
+      trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+      map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/>',
+      crown: '<path d="m3 8 5 4 4-7 4 7 5-4-2 11H5L3 8Z"/><path d="M5 21h14"/>',
+      target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+      paperclip: '<path d="m8 12 7-7a4 4 0 0 1 6 6l-9 9a6 6 0 0 1-9-9l9-9"/>',
+      warning: '<path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+      check: '<path d="m5 12 4 4L19 6"/>',
+      checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+      alertCircle: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+      ban: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      message: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
+      lockOpen: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/>',
+      lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+      pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+      medal: '<circle cx="12" cy="14" r="6"/><path d="m8 8-2-5h5l1 4m4 1 2-5h-5l-1 4M12 11v6m-3-3h6"/>',
+      eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+      key: '<circle cx="8" cy="15" r="5"/><path d="m12 12 9-9m-4 4 3 3m-6-1 3 3"/>',
+      chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
+      pencil: '<path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.8 5Z"/>',
+      trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
+      skull: '<path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/><path d="M10 16h4m-2-2v2"/>',
+      x: '<path d="m18 6-12 12M6 6l12 12"/>'
+    };
+    const body = shapes[name] || shapes.target;
+    return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
 
   let toastTimer = null;
@@ -893,6 +930,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  document.getElementById('filter-platform')?.addEventListener('change', e => {
+    state.filters.platform = e.target.value;
+    renderTournamentsGrid();
+  });
+
   document.getElementById('filter-search-input')?.addEventListener('input', e => {
     state.filters.search = e.target.value.trim().toLowerCase();
     renderTournamentsGrid();
@@ -909,6 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (state.filters.region !== 'todas' && t.region !== state.filters.region) return false;
       if (state.filters.mode !== 'todos' && t.mode !== state.filters.mode) return false;
+      if (state.filters.platform !== 'todos' && (t.platform || 'Móvil') !== state.filters.platform) return false;
 
       const fee = Number(t.entryFee || 0);
       if (state.filters.cost === 'gratis' && fee > 0) return false;
@@ -964,6 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${t.isPinned ? `<span class="badge badge-gold">★ DESTACADO</span>` : ''}
                 <span class="badge badge-dark-pill">${escHtml(t.mode || 'Escuadra')}</span>
                 <span class="badge badge-dark-pill">${escHtml(t.region || 'Sudamérica')}</span>
+                <span class="badge badge-dark-pill">${escHtml(t.platform || 'Móvil')}</span>
               </div>
               ${getStatusBadgeHtml(t.status)}
             </div>
@@ -974,12 +1018,13 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3 class="t-title">${escHtml(t.title)}</h3>
 
             <div class="t-prize-highlight">
-              <span class="t-prize-label">🏆 PREMIO TOTAL</span>
+              <span class="t-prize-label">${iconSvg('trophy',14)} PREMIO TOTAL</span>
               <span class="t-prize-val">${escHtml(t.prizePoolText || 'Premio Oficial')}</span>
             </div>
 
             <div class="t-meta-row">
-              <span>📅 ${escHtml(formatDateTime(t.startAt))}</span>
+              <span>${iconSvg('calendar',14)} ${escHtml(formatDateTime(t.startAt))}</span>
+              <span>${iconSvg('chart',14)} ${Number(t.matchesCount || 3)} partidas</span>
               <span class="t-countdown" data-countdown-iso="${escHtml(t.startAt || '')}" data-countdown-status="${escHtml(t.status || 'abierto')}">
                 ${escHtml(getCountdownString(t.startAt, t.status))}
               </span>
@@ -1079,7 +1124,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ${getStatusBadgeHtml(t.status)}
         <span class="badge">${escHtml(t.mode)}</span>
         <span class="badge">${escHtml(t.region)}</span>
-        <span class="badge badge-gold">🏆 ${escHtml(t.prizePoolText)}</span>
+        <span class="badge badge-gold">${iconSvg('trophy',14)} ${escHtml(t.prizePoolText)}</span>
+        <span class="badge">${escHtml(t.platform || 'Móvil')}</span>
+        <span class="badge">${Number(t.matchesCount || 3)} partidas</span>
       </div>
       <h3 class="modal-title">${escHtml(t.title)}</h3>
     `;
@@ -1121,6 +1168,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <div class="subcard-box">
             <div class="form-grid-3">
+              <div><span class="kpi-label">Partidas del torneo</span><div><strong>${Number(t.matchesCount || 3)}</strong></div></div>
+              <div><span class="kpi-label">Rondas publicadas</span><div><strong>${Array.isArray(t.rounds) ? t.rounds.length : 0}</strong></div></div>
+              <div><span class="kpi-label">Plataforma</span><div><strong>${escHtml(t.platform || 'Móvil')}</strong></div></div>
+            </div>
+            <div class="form-grid-3" style="margin-top:12px;">
               <div><span class="kpi-label">Inicio Oficial</span><div><strong>${escHtml(formatDateTime(t.startAt))}</strong></div></div>
               <div><span class="kpi-label">Inscripción</span><div><strong>${escHtml(formatMoney(t.entryFee, t.currency))}</strong></div></div>
               <div><span class="kpi-label">Cupos Confirmados</span><div><strong class="font-mono">${confirmed} / ${maxSlots}</strong></div></div>
@@ -1192,8 +1244,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (tab === 'leaderboard') {
       const lb = getEffectiveLeaderboard(t, state.detailParticipants);
       const rounds = Array.isArray(t.rounds) ? t.rounds : [];
-      const maxKills = lb.reduce((mx, row) => Math.max(mx, Number(row.kills || 0)), 0);
-      const mvpRow = maxKills > 0 ? lb.find(r => Number(r.kills || 0) === maxKills) : null;
+      const mvpRow = [...lb].filter(row => Number(row.kills || 0) > 0)
+        .sort((a, b) => Number(b.kills || 0) - Number(a.kills || 0) || Number(b.totalPoints || 0) - Number(a.totalPoints || 0))[0] || null;
 
       if (lb.length === 0) {
         body.innerHTML = `<div class="empty-state"><h4>Tabla en Vivo lista para iniciar</h4><p>Los puntajes aparecerán aquí en tiempo real apenas se publique la primera ronda.</p></div>`;
@@ -1209,7 +1261,7 @@ document.addEventListener('DOMContentLoaded', () => {
               return `
                 <details class="subcard-box">
                   <summary style="cursor:pointer;font-weight:800;font-family:'Oxanium',sans-serif;">
-                    🗺️ ${escHtml(rd.name || 'Ronda')} — ${rRows.length} equipos registrados
+                    ${iconSvg('map',14)} ${escHtml(rd.name || 'Ronda')} — ${rRows.length} equipos registrados
                   </summary>
                   <div class="table-responsive" style="margin-top:10px;">
                     <table class="esports-table">
@@ -1219,7 +1271,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       <tbody>
                         ${rRows.map(rr => `
                           <tr>
-                            <td class="font-mono">#${escHtml(rr.position || '-')} ${Number(rr.position) === 1 ? '👑' : ''}</td>
+                            <td class="font-mono">#${escHtml(rr.position || '-')} ${Number(rr.position) === 1 ? iconSvg('crown',13) : ''}</td>
                             <td><strong>${escHtml(rr.teamName)}</strong></td>
                             <td class="font-mono">${escHtml(rr.kills || 0)}</td>
                             <td class="font-mono">${escHtml(rr.placementPoints || 0)}</td>
@@ -1239,8 +1291,9 @@ document.addEventListener('DOMContentLoaded', () => {
       body.innerHTML = `
         ${mvpRow ? `
           <div class="t-prize-highlight" style="margin-bottom:14px;">
-            <span class="t-prize-label">🎯 MVP DE KILLS EN VIVO</span>
+            <span class="t-prize-label">${iconSvg('target',14)} MVP ${t.status === 'finalizado' ? 'DEL TORNEO' : 'EN VIVO'}</span>
             <span class="t-prize-val">${mvpRow.teamTag ? `[${escHtml(mvpRow.teamTag)}] ` : ''}${escHtml(mvpRow.teamName)} — ${mvpRow.kills} KILLS</span>
+            <small class="form-hint">Criterio: mayor cantidad de kills; en empate, mayor puntaje total.</small>
           </div>
         ` : ''}
 
@@ -1261,15 +1314,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rank = idx + 1;
                 const rowClass = rank <= 3 ? `rank-row-${rank}` : '';
                 const pillClass = rank <= 3 ? `top-${rank}` : '';
-                const isMvp = maxKills > 0 && Number(row.kills || 0) === maxKills;
+                const isMvp = Boolean(mvpRow && row.regId === mvpRow.regId);
                 return `
                   <tr class="${rowClass}">
                     <td><span class="rank-pill ${pillClass}">${rank}</span></td>
                     <td>
                       ${row.teamTag ? `<span class="badge font-mono">[${escHtml(row.teamTag)}]</span> ` : ''}
                       <strong>${escHtml(row.teamName)}</strong>
-                      ${rank === 1 && row.totalPoints > 0 ? `<span class="badge badge-gold">👑 TOP 1</span>` : ''}
-                      ${isMvp ? `<span class="badge badge-neon">🎯 MVP KILLS</span>` : ''}
+                      ${rank === 1 && row.totalPoints > 0 ? `<span class="badge badge-gold">${iconSvg('crown',13)} TOP 1</span>` : ''}
+                      ${isMvp ? `<span class="badge badge-neon">${iconSvg('target',13)} MVP KILLS</span>` : ''}
                     </td>
                     <td class="font-mono">${escHtml(row.booyahs || 0)}</td>
                     <td class="font-mono">${escHtml(row.kills || 0)}</td>
@@ -1291,6 +1344,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sc = scoringConfig || OFFICIAL_FF_SCORING;
     const killMult = Number(sc.killPoints ?? 1);
     const placeTable = sc.placementPoints || OFFICIAL_FF_SCORING.placementPoints;
+    const bonusEnabled = Boolean(sc.mostKillsBonusEnabled);
+    const bonusPoints = Math.max(0, Number(sc.mostKillsBonusPoints ?? 3));
 
     confirmedRegs.forEach(reg => {
       map.set(reg.id, {
@@ -1305,6 +1360,8 @@ document.addEventListener('DOMContentLoaded', () => {
         placementPoints: 0,
         killPoints: 0,
         totalPoints: 0,
+        bonusPoints: 0,
+        isMvp: false,
         roundsPlayed: 0
       });
     });
@@ -1326,6 +1383,8 @@ document.addEventListener('DOMContentLoaded', () => {
             placementPoints: 0,
             killPoints: 0,
             totalPoints: 0,
+            bonusPoints: 0,
+            isMvp: false,
             roundsPlayed: 0
           });
         }
@@ -1345,6 +1404,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const arr = Array.from(map.values());
+    const mvp = [...arr].filter(row => Number(row.kills || 0) > 0)
+      .sort((a, b) => b.kills - a.kills || b.totalPoints - a.totalPoints || b.booyahs - a.booyahs || String(a.teamName).localeCompare(String(b.teamName)))[0] || null;
+    if (mvp) {
+      mvp.isMvp = true;
+      if (bonusEnabled && bonusPoints > 0) {
+        mvp.bonusPoints = bonusPoints;
+        mvp.totalPoints += bonusPoints;
+      }
+    }
     arr.sort((a, b) => {
       if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
       if (b.booyahs !== a.booyahs) return b.booyahs - a.booyahs;
@@ -2500,8 +2568,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!grid) return;
 
     const pp = scoring?.placementPoints || OFFICIAL_FF_SCORING.placementPoints;
+    const bonusToggle = document.getElementById('tf-most-kills-bonus-enabled');
+    const bonusInput = document.getElementById('tf-most-kills-bonus-points');
+    if (bonusToggle) bonusToggle.checked = Boolean(scoring?.mostKillsBonusEnabled);
+    if (bonusInput) bonusInput.value = Number(scoring?.mostKillsBonusPoints ?? 3);
     const cells = [];
-    for (let pos = 1; pos <= 12; pos++) {
+    for (let pos = 1; pos <= 24; pos++) {
       cells.push(`
         <label class="placement-cell">
           <span>#${pos}</span>
@@ -2547,6 +2619,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tf-submit-btn').innerHTML = `<span>Guardar y Publicar Torneo</span>`;
     document.getElementById('tf-title').value = '';
     document.getElementById('tf-mode').value = 'Escuadra';
+    document.getElementById('tf-platform').value = 'Móvil';
+    document.getElementById('tf-matches-count').value = '3';
     document.getElementById('tf-region').value = 'Sudamérica';
     document.getElementById('tf-max-slots').value = '12';
     document.getElementById('tf-entry-fee').value = '0';
@@ -2614,6 +2688,8 @@ document.addEventListener('DOMContentLoaded', () => {
       bannerUrl: document.getElementById('tf-banner-url').value.trim(),
       region: document.getElementById('tf-region').value,
       mode: document.getElementById('tf-mode').value,
+      platform: document.getElementById('tf-platform').value || 'Móvil',
+      matchesCount: Math.min(30, Math.max(1, Number(document.getElementById('tf-matches-count').value || 3))),
       maxSlots: Math.max(2, Number(document.getElementById('tf-max-slots').value || 12)),
       entryFee: Math.max(0, Number(document.getElementById('tf-entry-fee').value || 0)),
       currency: document.getElementById('tf-currency').value || 'S/',
@@ -2624,7 +2700,9 @@ document.addEventListener('DOMContentLoaded', () => {
       rules: document.getElementById('tf-rules').value.trim() || DEFAULT_FF_RULES,
       scoringConfig: {
         killPoints: Math.max(0, Number(document.getElementById('tf-kill-points').value || 1)),
-        placementPoints
+        placementPoints,
+        mostKillsBonusEnabled: Boolean(document.getElementById('tf-most-kills-bonus-enabled')?.checked),
+        mostKillsBonusPoints: Math.max(0, Number(document.getElementById('tf-most-kills-bonus-points')?.value || 0))
       },
       isPinned: document.getElementById('tf-pinned').checked
     };
@@ -2661,6 +2739,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('tf-title').value = t.title || '';
     document.getElementById('tf-mode').value = t.mode || 'Escuadra';
+    document.getElementById('tf-platform').value = t.platform || 'Móvil';
+    document.getElementById('tf-matches-count').value = Number(t.matchesCount || 3);
     document.getElementById('tf-region').value = t.region || 'Sudamérica';
     document.getElementById('tf-max-slots').value = Number(t.maxSlots || 12);
     document.getElementById('tf-entry-fee').value = Number(t.entryFee || 0);
