@@ -159,10 +159,21 @@
               <div class="filter-select-group">
                 <label for="filter-mode">Modalidad</label>
                 <select id="filter-mode" class="select-clean">
-                  <option value="todos">Todos (Solo / Dúo / Escuadra)</option>
+                  <option value="todos">Todas las modalidades</option>
                   <option value="Solo">Solo</option>
                   <option value="Dúo">Dúo</option>
                   <option value="Escuadra">Escuadra</option>
+                  <option value="Duelo de Escuadras">Duelo de Escuadras</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="filter-platform">Plataforma</label>
+                <select id="filter-platform" class="select-clean">
+                  <option value="todos">Todas las plataformas</option>
+                  <option value="Móvil">Móvil</option>
+                  <option value="PC">PC</option>
+                  <option value="Mixto">Mixto</option>
                 </select>
               </div>
 
@@ -455,6 +466,7 @@
                     <label for="tf-mode">Modalidad *</label>
                     <select id="tf-mode" class="input-field" required>
                       <option value="Escuadra">Escuadra (4 + 1 suplente)</option>
+                      <option value="Duelo de Escuadras">Duelo de Escuadras (4 + 1 suplente)</option>
                       <option value="Dúo">Dúo (2 jugadores)</option>
                       <option value="Solo">Solo (Individual)</option>
                     </select>
@@ -472,6 +484,18 @@
                   </div>
                 </div>
 
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="tf-platform">Plataforma *</label>
+                    <select id="tf-platform" class="input-field" required>
+                      <option value="Móvil">Móvil</option><option value="PC">PC</option><option value="Mixto">Mixto</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="tf-matches-count">Cantidad de partidas *</label>
+                    <input type="number" id="tf-matches-count" class="input-field font-mono" min="1" max="24" value="3" required />
+                  </div>
+                </div>
                 <div class="form-grid-3">
                   <div class="form-field">
                     <label for="tf-max-slots">Cupos Máximos *</label>
@@ -534,6 +558,13 @@
                   <div class="scoring-kill-row">
                     <span>Puntos por cada Kill:</span>
                     <input type="number" id="tf-kill-points" class="input-field input-sm font-mono" value="1" min="0" max="20" />
+                  </div>
+                  <div class="scoring-bonus-row">
+                    <label class="checkbox-inline"><input type="checkbox" id="tf-most-kills-bonus-enabled" /><span>Activar bonus al equipo/dúo con más kills</span></label>
+                    <div class="form-field scoring-bonus-points">
+                      <label for="tf-most-kills-bonus-points">Puntos bonus</label>
+                      <input type="number" id="tf-most-kills-bonus-points" class="input-field input-sm font-mono" value="3" min="0" max="100" disabled />
+                    </div>
                   </div>
                   <div id="tf-placement-grid" class="placement-points-grid"></div>
                 </div>
@@ -622,6 +653,7 @@
                 <select id="score-round-select" class="select-clean">
                   <option value="__new__">+ Crear Nueva Ronda</option>
                 </select>
+                <span id="score-match-limit" class="badge">0 / 3 partidas publicadas</span>
               </div>
 
               <div class="filter-select-group">
@@ -803,7 +835,7 @@
                 <form id="admin-push-form" class="stack-form">
                   <div class="form-field">
                     <label for="push-title">Título de la Notificación *</label>
-                    <input type="text" id="push-title" class="input-field" placeholder="🔥 ¡NUEVO TORNEO ABIERTO EN GOXCUP!" required />
+                    <input type="text" id="push-title" class="input-field" placeholder="¡NUEVO TORNEO ABIERTO EN GOXCUP!" required />
                   </div>
                   <div class="form-field">
                     <label for="push-body">Mensaje *</label>
@@ -822,25 +854,7 @@
       </section>
     </main>
 
-    <!-- ================= FOOTER ================= -->
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <img
-            src="goxcup_logoo.jpeg"
-            alt="GOXCUP"
-            class="footer-logo"
-            onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src='assets/goxcup_logoo.jpeg';}"
-          />
-          <span><strong>GOXCUP</strong> • Plataforma Competitiva de Torneos Free Fire</span>
-        </div>
-        <div class="footer-meta">
-          <span>Verificación Automática OCR &amp; Tabla en Tiempo Real</span>
-        </div>
-      </div>
-    </footer>
-
-    <!-- ================= BARRA INFERIOR FIJA EN MÓVIL ================= -->
+<!-- ================= BARRA INFERIOR FIJA EN MÓVIL ================= -->
     <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
       <button type="button" class="mob-nav-btn active" data-public-tab="tournaments">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
@@ -905,8 +919,8 @@
         <!-- Bloque Equipo (visible en Dúo / Escuadra y Tag opcional en Solo) -->
         <div id="reg-team-fields" class="form-grid-2">
           <div class="form-field" id="reg-team-name-wrap">
-            <label for="reg-team-name">Nombre del Equipo / Clan *</label>
-            <input type="text" id="reg-team-name" class="input-field" placeholder="Ej: TEAM GOX" />
+            <label for="reg-team-name">Nombre del Equipo / Clan (Opcional)</label>
+            <input type="text" id="reg-team-name" class="input-field" placeholder="Vacío = nombre automático por orden de inscripción" />
           </div>
           <div class="form-field">
             <label for="reg-team-tag" id="reg-team-tag-label">Tag del Equipo (2-5 letras) *</label>
@@ -1037,7 +1051,7 @@
         <div class="stack-btns">
           <button type="submit" class="btn-primary w-full">Guardar Bóveda de Sala</button>
           <button type="button" id="vault-send-push-btn" class="btn-outline w-full">
-            🔔 Guardar y Enviar Push de "¡Sala Lista!"
+            <svg class="gox-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> Guardar y Enviar Push de "¡Sala Lista!"
           </button>
         </div>
       </form>
@@ -1118,7 +1132,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" id="share-flyer-btn" class="btn-outline">Compartir</button>
-        <button type="button" id="download-flyer-btn" class="btn-primary">⬇ Descargar PNG (1080x1350)</button>
+        <button type="button" id="download-flyer-btn" class="btn-primary"><svg class="gox-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Descargar PNG (1080x1350)</button>
       </div>
     </div>
   </div>
@@ -1157,7 +1171,7 @@
       </div>
       <div class="modal-body stack-form">
         <p id="notif-modal-desc">Activa las notificaciones Push para enterarte al segundo cuando el Admin publique el <strong>ID y Contraseña de Sala</strong> o abra nuevos torneos en GOXCUP.</p>
-        <button type="button" id="notif-activate-btn" class="btn-primary w-full">🔔 Activar Notificaciones</button>
+        <button type="button" id="notif-activate-btn" class="btn-primary w-full"><svg class="gox-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> Activar Notificaciones</button>
       </div>
     </div>
   </div>
