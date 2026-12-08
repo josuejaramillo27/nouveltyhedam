@@ -163,6 +163,17 @@
                   <option value="Solo">Solo</option>
                   <option value="Dúo">Dúo</option>
                   <option value="Escuadra">Escuadra</option>
+                  <option value="Duelo de Escuadras">Duelo de Escuadras</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="filter-platform">Plataforma</label>
+                <select id="filter-platform" class="select-clean">
+                  <option value="todos">Todas las plataformas</option>
+                  <option value="Móvil">Móvil</option>
+                  <option value="PC">PC</option>
+                  <option value="Mixto">Mixto</option>
                 </select>
               </div>
 
@@ -202,6 +213,7 @@
               <div class="form-field">
                 <label for="prof-nick">Nick en el Juego *</label>
                 <input type="text" id="prof-nick" class="input-field" placeholder="Ej: GOX•SHADOW" required />
+                <small id="prof-nick-suggestion" class="uid-lookup-hint" aria-live="polite"></small>
               </div>
               <div class="form-field">
                 <label for="prof-whatsapp">WhatsApp *</label>
@@ -455,6 +467,7 @@
                     <label for="tf-mode">Modalidad *</label>
                     <select id="tf-mode" class="input-field" required>
                       <option value="Escuadra">Escuadra (4 + 1 suplente)</option>
+                      <option value="Duelo de Escuadras">Duelo de Escuadras (4 + 1 suplente)</option>
                       <option value="Dúo">Dúo (2 jugadores)</option>
                       <option value="Solo">Solo (Individual)</option>
                     </select>
@@ -469,6 +482,21 @@
                       <option value="Europa">Europa</option>
                       <option value="Global">Global</option>
                     </select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="tf-platform">Plataforma *</label>
+                    <select id="tf-platform" class="input-field" required>
+                      <option value="Móvil">Móvil</option>
+                      <option value="PC">PC</option>
+                      <option value="Mixto">Mixto</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="tf-matches-count">Cantidad de partidas *</label>
+                    <input type="number" id="tf-matches-count" class="input-field font-mono" min="1" max="30" value="3" required />
                   </div>
                 </div>
 
@@ -535,6 +563,17 @@
                     <span>Puntos por cada Kill:</span>
                     <input type="number" id="tf-kill-points" class="input-field input-sm font-mono" value="1" min="0" max="20" />
                   </div>
+                  <div class="scoring-bonus-row">
+                    <label class="checkbox-inline" for="tf-most-kills-bonus-enabled">
+                      <input type="checkbox" id="tf-most-kills-bonus-enabled" />
+                      <span>Bonus al equipo/dúo con más kills</span>
+                    </label>
+                    <div class="form-field scoring-bonus-points">
+                      <label for="tf-most-kills-bonus-points">Puntos bonus</label>
+                      <input type="number" id="tf-most-kills-bonus-points" class="input-field input-sm font-mono" min="0" max="100" value="3" />
+                    </div>
+                  </div>
+                  <div class="form-hint">Preset: 1.º 15 · 2.º 12 · 3.º 10 · 4.º 8 · 5.º 7 · 6.º 6 · 7.º 5 · 8.º 4 · 9.º 3 · 10.º 2 · 11.º–24.º 0.</div>
                   <div id="tf-placement-grid" class="placement-points-grid"></div>
                 </div>
 
@@ -803,7 +842,7 @@
                 <form id="admin-push-form" class="stack-form">
                   <div class="form-field">
                     <label for="push-title">Título de la Notificación *</label>
-                    <input type="text" id="push-title" class="input-field" placeholder="🔥 ¡NUEVO TORNEO ABIERTO EN GOXCUP!" required />
+                    <input type="text" id="push-title" class="input-field" placeholder="¡NUEVO TORNEO ABIERTO EN GOXCUP!" required />
                   </div>
                   <div class="form-field">
                     <label for="push-body">Mensaje *</label>
@@ -821,24 +860,6 @@
 
       </section>
     </main>
-
-    <!-- ================= FOOTER ================= -->
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <img
-            src="goxcup_logoo.jpeg"
-            alt="GOXCUP"
-            class="footer-logo"
-            onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src='assets/goxcup_logoo.jpeg';}"
-          />
-          <span><strong>GOXCUP</strong> • Plataforma Competitiva de Torneos Free Fire</span>
-        </div>
-        <div class="footer-meta">
-          <span>Verificación Automática OCR &amp; Tabla en Tiempo Real</span>
-        </div>
-      </div>
-    </footer>
 
     <!-- ================= BARRA INFERIOR FIJA EN MÓVIL ================= -->
     <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
@@ -869,7 +890,7 @@
     <div class="modal-sheet modal-lg">
       <div class="modal-header">
         <div id="tdm-header-meta" class="modal-title-group"></div>
-        <button type="button" class="modal-close-btn" data-close-modal="tournament-detail-modal" aria-label="Cerrar">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="tournament-detail-modal" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
 
       <div class="modal-subtabs" role="tablist">
@@ -892,20 +913,22 @@
           <span id="regm-badge" class="badge badge-neon">INSCRIPCIÓN OFICIAL</span>
           <h3 id="regm-title" class="modal-title">Inscribirse al Torneo</h3>
         </div>
-        <button type="button" class="modal-close-btn" data-close-modal="registration-modal" aria-label="Cerrar">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="registration-modal" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
 
       <form id="registration-form" class="modal-body stack-form">
         <input type="hidden" id="reg-tournament-id" value="" />
 
         <div id="reg-autofill-notice" class="autofill-pill view-hidden">
-          ✓ Datos del Capitán autocompletados desde tu perfil vinculado
+          <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          Datos del Capitán autocompletados desde tu perfil vinculado
         </div>
+        <p class="form-hint">El roster (UID y nick) queda fijado al enviar la inscripción. Para corregirlo, contacta al administrador antes del torneo.</p>
 
         <!-- Bloque Equipo (visible en Dúo / Escuadra y Tag opcional en Solo) -->
         <div id="reg-team-fields" class="form-grid-2">
           <div class="form-field" id="reg-team-name-wrap">
-            <label for="reg-team-name">Nombre del Equipo / Clan *</label>
+            <label for="reg-team-name">Nombre del Equipo / Clan (Opcional)</label>
             <input type="text" id="reg-team-name" class="input-field" placeholder="Ej: TEAM GOX" />
           </div>
           <div class="form-field">
@@ -927,6 +950,7 @@
             <div class="form-field">
               <label for="reg-cap-nick">Nick en Free Fire *</label>
               <input type="text" id="reg-cap-nick" class="input-field" placeholder="Ej: GOX•CAPITAN" required />
+              <small id="reg-cap-nick-suggestion" class="uid-lookup-hint" aria-live="polite"></small>
             </div>
             <div class="form-field">
               <label for="reg-cap-whatsapp">WhatsApp de Contacto *</label>
@@ -1007,7 +1031,7 @@
           <span class="badge badge-neon">BÓVEDA PRIVADA</span>
           <h3 id="vault-modal-title" class="modal-title">Control de Sala (ID &amp; Pass)</h3>
         </div>
-        <button type="button" class="modal-close-btn" data-close-modal="admin-vault-modal">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="admin-vault-modal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <form id="admin-vault-form" class="modal-body stack-form">
         <input type="hidden" id="vault-tournament-id" value="" />
@@ -1037,7 +1061,8 @@
         <div class="stack-btns">
           <button type="submit" class="btn-primary w-full">Guardar Bóveda de Sala</button>
           <button type="button" id="vault-send-push-btn" class="btn-outline w-full">
-            🔔 Guardar y Enviar Push de "¡Sala Lista!"
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg>
+            Guardar y Enviar Push de "¡Sala Lista!"
           </button>
         </div>
       </form>
@@ -1049,7 +1074,7 @@
     <div class="modal-sheet modal-sm">
       <div class="modal-header">
         <h3 class="modal-title">Agregar Equipo / Jugador Manual</h3>
-        <button type="button" class="modal-close-btn" data-close-modal="admin-manual-reg-modal">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="admin-manual-reg-modal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <form id="admin-manual-reg-form" class="modal-body stack-form">
         <div class="form-field">
@@ -1094,7 +1119,7 @@
     <div class="modal-sheet modal-sm">
       <div class="modal-header">
         <h3 id="lightbox-title" class="modal-title">Vista de Comprobante</h3>
-        <button type="button" class="modal-close-btn" data-close-modal="receipt-lightbox-modal">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="receipt-lightbox-modal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <div class="modal-body lightbox-body">
         <img id="lightbox-img" src="" alt="Comprobante" class="lightbox-img" />
@@ -1111,14 +1136,14 @@
           <span class="badge badge-gold">FLYER OFICIAL 1080x1350</span>
           <h3 class="modal-title">Imagen de Resultados GOXCUP</h3>
         </div>
-        <button type="button" class="modal-close-btn" data-close-modal="flyer-preview-modal">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="flyer-preview-modal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <div class="modal-body flyer-modal-body">
         <canvas id="results-flyer-canvas" width="1080" height="1350" class="flyer-canvas-preview"></canvas>
       </div>
       <div class="modal-footer">
         <button type="button" id="share-flyer-btn" class="btn-outline">Compartir</button>
-        <button type="button" id="download-flyer-btn" class="btn-primary">⬇ Descargar PNG (1080x1350)</button>
+        <button type="button" id="download-flyer-btn" class="btn-primary"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg> Descargar PNG (1080x1350)</button>
       </div>
     </div>
   </div>
@@ -1128,7 +1153,7 @@
     <div class="modal-sheet modal-sm">
       <div class="modal-header">
         <h3 class="modal-title">Instalar App GOXCUP</h3>
-        <button type="button" class="modal-close-btn" data-close-modal="pwa-install-modal">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="pwa-install-modal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <div class="modal-body stack-form">
         <div class="pwa-modal-hero">
@@ -1153,11 +1178,11 @@
     <div class="modal-sheet modal-sm">
       <div class="modal-header">
         <h3 class="modal-title">Alertas de Sala y Torneos</h3>
-        <button type="button" class="modal-close-btn" data-close-modal="notif-modal">✕</button>
+        <button type="button" class="modal-close-btn" data-close-modal="notif-modal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
       <div class="modal-body stack-form">
         <p id="notif-modal-desc">Activa las notificaciones Push para enterarte al segundo cuando el Admin publique el <strong>ID y Contraseña de Sala</strong> o abra nuevos torneos en GOXCUP.</p>
-        <button type="button" id="notif-activate-btn" class="btn-primary w-full">🔔 Activar Notificaciones</button>
+        <button type="button" id="notif-activate-btn" class="btn-primary w-full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg> Activar Notificaciones</button>
       </div>
     </div>
   </div>
