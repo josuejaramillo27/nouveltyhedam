@@ -1356,8 +1356,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (tab === 'leaderboard') {
       const lb = getEffectiveLeaderboard(t, state.detailParticipants);
       const rounds = Array.isArray(t.rounds) ? t.rounds : [];
-      const mvpRow = [...lb].filter(row => Number(row.kills || 0) > 0)
-        .sort((a, b) => Number(b.kills || 0) - Number(a.kills || 0) || Number(b.totalPoints || 0) - Number(a.totalPoints || 0))[0] || null;
+      const mvpRow = lb.find(row => row.isMvp) ||
+        [...lb].filter(row => Number(row.kills || 0) > 0)
+          .sort((a, b) => Number(b.kills || 0) - Number(a.kills || 0) || Number(b.totalPoints || 0) - Number(a.totalPoints || 0))[0] || null;
 
       if (lb.length === 0) {
         body.innerHTML = `<div class="empty-state"><h4>Tabla en Vivo lista para iniciar</h4><p>Los puntajes aparecerán aquí en tiempo real apenas se publique la primera ronda.</p></div>`;
@@ -2839,6 +2840,14 @@ document.addEventListener('DOMContentLoaded', () => {
       isPinned: document.getElementById('tf-pinned').checked
     };
 
+    // Si se cambian reglas de puntuación con rondas ya publicadas,
+    // recalcula la clasificación para que la tabla y el MVP reflejen la nueva configuración.
+    const existingTournament = existingId ? state.tournaments.find(t => t.id === existingId) : null;
+    if (existingTournament && Array.isArray(existingTournament.rounds) && existingTournament.rounds.length) {
+      const confirmedRegs = state.adminRegistrations.filter(r => r.tournamentId === existingId && r.status === 'confirmado');
+      payload.leaderboard = computeTournamentLeaderboard(existingTournament.rounds, payload.scoringConfig, confirmedRegs);
+    }
+
     try {
       if (existingId) {
         await firestoreDb.collection('tournaments').doc(existingId).set(payload, { merge: true });
@@ -3923,6 +3932,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const prevRounds = Array.isArray(t.rounds) ? [...t.rounds] : [];
     const existIdx = prevRounds.findIndex(r => r.id === roundId);
+    const matchesLimit = Math.max(1, Number(t.matchesCount || 3));
+    if (existIdx < 0 && prevRounds.length >= matchesLimit) {
+      showToast(`Este torneo ya alcanzó el límite de ${matchesLimit} partidas configuradas.`, true);
+      return;
+    }
     const roundObj = {
       id: roundId,
       name: roundName,
