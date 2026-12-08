@@ -179,6 +179,8 @@ document.addEventListener('DOMContentLoaded', () => {
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
     skull: '<path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3Z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/><path d="M10 16h4m-2-2v2"/>',
+    medal: '<circle cx="12" cy="15" r="7"/><path d="m8 3 2 6m6-6-2 6"/><path d="m12 10 1.5 2.5 3 .4-2.2 2.1.5 3-2.8-1.5-2.8 1.5.5-3-2.2-2.1 3-.4L12 10Z"/>',
+    externalLink: '<path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-6-1 3 3"/>',
     chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
     pencil: '<path d="m3 17.3 11.5-11.5a2.1 2.1 0 0 1 3 3L6 20.3 3 21l.7-3.7Z"/><path d="m13 7 4 4"/>',
@@ -1783,7 +1785,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!file) return;
     state.currentReceiptFile = file;
     const lbl = document.getElementById('reg-receipt-filename');
-    if (lbl) lbl.textContent = `📎 ${file.name}`;
+    if (lbl) lbl.innerHTML = `${goxIcon('paperclip')} ${escHtml(file.name)}`;
     runReceiptOcrAnalysis(file);
   });
 
@@ -1848,7 +1850,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (resBox) {
         resBox.className = 'ocr-traffic-card semaforo-amarillo';
         resBox.innerHTML = `
-          <strong>⚠️ Revisión Manual Requerida</strong>
+          <strong>${goxIcon('alert', 15)} Revisión Manual Requerida</strong>
           <p>No se pudo completar la lectura automática en este dispositivo (${escHtml(err.message)}). Puedes enviar tu captura para que el Admin la revise manualmente.</p>
         `;
         resBox.classList.remove('view-hidden');
@@ -1888,7 +1890,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resBox.className = 'ocr-traffic-card semaforo-verde';
       resBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:#4ade80;">🟢 SEMÁFORO VERDE — COMPROBANTE VERIFICADO</strong>
+          <strong style="color:#4ade80;">${goxIcon('circleCheck', 13)} SEMÁFORO VERDE — COMPROBANTE VERIFICADO</strong>
           <span class="badge badge-neon font-mono">OP: ${escHtml(res.nroOperacion)}</span>
         </div>
         <p>${escHtml(res.mensajeUsuario)}</p>
@@ -1906,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resBox.className = 'ocr-traffic-card semaforo-amarillo';
       resBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:var(--gold);">🟡 SEMÁFORO AMARILLO — PASA A REVISIÓN DEL ADMIN</strong>
+          <strong style="color:var(--gold);">${goxIcon('circleDot', 13)} SEMÁFORO AMARILLO — PASA A REVISIÓN DEL ADMIN</strong>
           ${res.nroOperacion ? `<span class="badge badge-gold font-mono">OP: ${escHtml(res.nroOperacion)}</span>` : ''}
         </div>
         <p>Tu inscripción se enviará en estado <strong>Pendiente de Revisión</strong>. El Administrador verificará tu captura en breve:</p>
@@ -1922,7 +1924,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resBox.className = 'ocr-traffic-card semaforo-rojo';
       resBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:var(--error-red);">🔴 SEMÁFORO ROJO — COMPROBANTE BLOQUEADO</strong>
+          <strong style="color:var(--error-red);">${goxIcon('circleX', 13)} SEMÁFORO ROJO — COMPROBANTE BLOQUEADO</strong>
           <span class="badge badge-red">${escHtml(res.codigoBloqueo || 'BLOQUEADO')}</span>
         </div>
         <p style="font-weight:700;color:var(--error-red);">${escHtml(res.mensajeUsuario)}</p>
@@ -2186,7 +2188,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="tournament-pass-card" style="${isConfirmed ? '' : 'border-color:var(--gold);'}">
         <div>
           <span class="badge ${isConfirmed ? 'badge-neon' : 'badge-gold'}">
-            ${isConfirmed ? '✓ CUPO OFICIAL CONFIRMADO' : '⏳ COMPROBANTE EN REVISIÓN'}
+            ${isConfirmed ? '✓ CUPO OFICIAL CONFIRMADO' : '${goxIcon('hourglass', 14)} COMPROBANTE EN REVISIÓN'}
           </span>
         </div>
         <h3 class="font-display" style="font-size:1.3rem;">
@@ -2208,7 +2210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="stack-btns">
           ${waUrl ? `
             <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-neon w-full">
-              <span>📲 Unirse al Grupo Oficial de WhatsApp</span>
+              <span>${goxIcon('smartphone')} Unirse al Grupo Oficial de WhatsApp</span>
             </a>
           ` : ''}
           <button type="button" class="btn-primary w-full" id="pass-goto-my-tournaments">
@@ -2401,7 +2403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const title = t?.title || reg.tournamentTitle || 'Torneo GOXCUP';
         const vault = t?.roomVault || {};
         let statusPill = `<span class="badge badge-neon">✓ CUPO CONFIRMADO</span>`;
-        if (reg.status === 'pendiente_revision') statusPill = `<span class="badge badge-gold">⏳ PAGO EN REVISIÓN</span>`;
+        if (reg.status === 'pendiente_revision') statusPill = `<span class="badge badge-gold">${goxIcon('hourglass', 14)} PAGO EN REVISIÓN</span>`;
         if (reg.status === 'rechazado') statusPill = `<span class="badge badge-red">✕ RECHAZADO</span>`;
 
         let vaultHtml = '';
@@ -2410,7 +2412,7 @@ document.addEventListener('DOMContentLoaded', () => {
             vaultHtml = `
               <div class="room-vault-unlocked">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <strong class="font-display text-neon">🔓 BÓVEDA DE SALA HABILITADA</strong>
+                  <strong class="font-display text-neon">${goxIcon('unlock')} BÓVEDA DE SALA HABILITADA</strong>
                   <span class="badge badge-neon">${escHtml(vault.mapName || 'Sala Oficial')}</span>
                 </div>
                 <div class="vault-credentials-grid">
@@ -2429,20 +2431,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="copy-chip-btn" data-copy-val="${escHtml(vault.roomPassword || '')}" data-copy-lbl="Contraseña copiada">Copiar</button>
                   </div>
                 </div>
-                ${vault.note ? `<div style="font-size:0.8rem;color:var(--text-secondary);">📌 ${escHtml(vault.note)}</div>` : ''}
+                ${vault.note ? `<div style="font-size:0.8rem;color:var(--text-secondary);">${goxIcon('pin')} ${escHtml(vault.note)}</div>` : ''}
               </div>
             `;
           } else {
             vaultHtml = `
               <div class="room-vault-locked">
-                🔒 <strong>Bóveda de Sala Protegida:</strong> El ID y Contraseña aparecerán aquí automáticamente apenas el Admin habilite la sala.
+                ${goxIcon('lock')} <strong>Bóveda de Sala Protegida:</strong> El ID y Contraseña aparecerán aquí automáticamente apenas el Admin habilite la sala.
               </div>
             `;
           }
         } else if (reg.status === 'pendiente_revision') {
           vaultHtml = `
             <div class="room-vault-locked" style="border-color:var(--gold);">
-              ⏳ <strong>Comprobante en revisión:</strong> Tu pago está siendo verificado por el Administrador. La Bóveda de Sala se desbloqueará al aprobarse tu cupo.
+              ${goxIcon('hourglass', 14)} <strong>Comprobante en revisión:</strong> Tu pago está siendo verificado por el Administrador. La Bóveda de Sala se desbloqueará al aprobarse tu cupo.
             </div>
           `;
         } else {
@@ -2495,9 +2497,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="my-reg-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span class="badge ${rank === 1 ? 'badge-gold' : ''}">
-                ${rank ? `PUESTO FINAL #${rank} ${rank === 1 ? '👑' : ''}` : 'FINALIZADO'}
+                ${rank ? `PUESTO FINAL #${rank} ${rank === 1 ? goxIcon('crown', 14) : ''}` : 'FINALIZADO'}
               </span>
-              ${prizeWon && rank <= prizes.length ? `<span class="badge badge-gold">🏆 Premio: ${escHtml(prizeWon)}</span>` : ''}
+              ${prizeWon && rank <= prizes.length ? `<span class="badge badge-gold">${goxIcon('trophy', 14)} Premio: ${escHtml(prizeWon)}</span>` : ''}
             </div>
             <h4 class="font-display">${escHtml(t?.title || reg.tournamentTitle)}</h4>
             <div style="font-size:0.84rem;color:var(--text-secondary);">
@@ -2586,7 +2588,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const top3 = rows.slice(0, 3);
-    const medals = ['🥇 TOP 1 LIGA', '🥈 TOP 2 LIGA', '🥉 TOP 3 LIGA'];
+    const medals = [`${goxIcon('medal', 15)} TOP 1 LIGA`, `${goxIcon('medal', 15)} TOP 2 LIGA`, `${goxIcon('medal', 15)} TOP 3 LIGA`];
     podiumEl.innerHTML = top3.map((r, i) => `
       <div class="podium-card podium-${i + 1}">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2595,7 +2597,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <strong class="font-display" style="font-size:1.22rem;">${escHtml(r.name)}</strong>
         <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);">
-          <span>🏆 ${r.won} Ganados • 💀 ${r.kills} Kills</span>
+          <span>${goxIcon('trophy', 13)} ${r.won} Ganados • ${goxIcon('skull', 13)} ${r.kills} Kills</span>
           <strong class="font-mono text-neon">${r.points} PTS</strong>
         </div>
       </div>
@@ -2705,7 +2707,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div>
                   <strong>${escHtml(t.title)}</strong>
                   <div class="font-mono" style="font-size:0.76rem;color:var(--text-secondary);">
-                    ${v.roomId ? `ID: ${escHtml(v.roomId)} • ${v.visible ? '🟢 Visible' : '🔒 Oculta'}` : 'Sala aún sin configurar'}
+                    ${v.roomId ? `ID: ${escHtml(v.roomId)} • ${v.visible ? '${goxIcon('circleCheck', 13)} Visible' : '${goxIcon('lock')} Oculta'}` : 'Sala aún sin configurar'}
                   </div>
                 </div>
                 <button type="button" class="btn-outline btn-xs" data-open-vault="${escHtml(t.id)}">Configurar Sala</button>
@@ -2968,13 +2970,13 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div class="admin-t-actions">
-            <button type="button" class="btn-primary btn-xs" data-vault-t="${escHtml(t.id)}">🔑 Sala ID / Pass</button>
-            <button type="button" class="btn-outline btn-xs" data-scores-t="${escHtml(t.id)}">📊 Cargar Puntajes</button>
-            <button type="button" class="btn-outline btn-xs" data-edit-t="${escHtml(t.id)}">✏️ Editar</button>
+            <button type="button" class="btn-primary btn-xs" data-vault-t="${escHtml(t.id)}">${goxIcon('key')} Sala ID / Pass</button>
+            <button type="button" class="btn-outline btn-xs" data-scores-t="${escHtml(t.id)}">${goxIcon('chart')} Cargar Puntajes</button>
+            <button type="button" class="btn-outline btn-xs" data-edit-t="${escHtml(t.id)}">${goxIcon('pencil')} Editar</button>
             ${t.status !== 'finalizado'
-              ? `<button type="button" class="btn-gold btn-xs" data-finalize-t="${escHtml(t.id)}">🏆 Finalizar Torneo</button>`
+              ? `<button type="button" class="btn-gold btn-xs" data-finalize-t="${escHtml(t.id)}">${goxIcon('trophy', 14)} Finalizar Torneo</button>`
               : ''}
-            <button type="button" class="btn-danger-outline btn-xs" data-delete-t="${escHtml(t.id)}">🗑️</button>
+            <button type="button" class="btn-danger-outline btn-xs" data-delete-t="${escHtml(t.id)}">${goxIcon('trash')}</button>
           </div>
         </div>
       `;
@@ -3057,7 +3059,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sendPush) {
       try {
         const res = await sendRenderPushNotification(
-          `🔓 ¡SALA LISTA EN GOXCUP! — ${t.title}`,
+          `¡SALA LISTA EN GOXCUP! — ${t.title}`,
           `El ID y Contraseña de ${roomVault.mapName} ya están disponibles en tu Bóveda de Sala ("Mis Torneos"). ¡Ingresa ahora!`
         );
         showToast(`Bóveda publicada y Push enviado (${res.enviados || 'OK'} dispositivos).`);
@@ -3217,9 +3219,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const ocr = r.ocrData || {};
       const sem = ocr.semaforo || (r.verifiedBy === 'gratis' ? 'GRATIS' : 'MANUAL');
       let semBadge = `<span class="badge">${escHtml(sem)}</span>`;
-      if (sem === 'VERDE') semBadge = `<span class="badge badge-neon">🟢 OCR VERDE</span>`;
-      if (sem === 'AMARILLO') semBadge = `<span class="badge badge-gold">🟡 OCR AMARILLO</span>`;
-      if (sem === 'ROJO') semBadge = `<span class="badge badge-red">🔴 OCR ROJO</span>`;
+      if (sem === 'VERDE') semBadge = `<span class="badge badge-neon">${goxIcon('circleCheck', 13)} OCR VERDE</span>`;
+      if (sem === 'AMARILLO') semBadge = `<span class="badge badge-gold">${goxIcon('circleDot', 13)} OCR AMARILLO</span>`;
+      if (sem === 'ROJO') semBadge = `<span class="badge badge-red">${goxIcon('circleX', 13)} OCR ROJO</span>`;
 
       let statusBadge = `<span class="badge badge-neon">CONFIRMADO</span>`;
       if (r.status === 'pendiente_revision') statusBadge = `<span class="badge badge-gold">PENDIENTE REVISIÓN</span>`;
@@ -3249,7 +3251,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">Roster: ${rosterStr}</div>
             ${r.captainWhatsapp ? `
               <div style="font-size:0.78rem;margin-top:3px;">
-                WhatsApp Capitán: <a href="https://wa.me/${escHtml(waDigits)}" target="_blank" rel="noopener" class="text-neon font-mono">${escHtml(r.captainWhatsapp)} ↗</a>
+                WhatsApp Capitán: <a href="https://wa.me/${escHtml(waDigits)}" target="_blank" rel="noopener" class="text-neon font-mono">${escHtml(r.captainWhatsapp)} ${goxIcon('externalLink', 12)}</a>
               </div>
             ` : ''}
           </div>
@@ -3278,7 +3280,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ${r.status !== 'rechazado'
               ? `<button type="button" class="btn-danger-outline btn-xs" data-reject-reg="${escHtml(r.id)}">✕ Rechazar</button>`
               : ''}
-            <button type="button" class="btn-outline btn-xs" data-delete-reg="${escHtml(r.id)}">🗑️ Eliminar</button>
+            <button type="button" class="btn-outline btn-xs" data-delete-reg="${escHtml(r.id)}">${goxIcon('trash')} Eliminar</button>
           </div>
         </div>
       `;
@@ -3628,7 +3630,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-size:0.78rem;color:var(--text-secondary);">${escHtml(row.nicks.join(', '))}</td>
           <td><input type="number" class="score-pos-in" data-idx="${idx}" min="0" max="100" value="${row.position || ''}" placeholder="-" /></td>
           <td><input type="number" class="score-kills-in" data-idx="${idx}" min="0" max="99" value="${row.kills}" /></td>
-          <td class="cell-booyah font-mono">${Number(row.position) === 1 ? '👑 SÍ' : '-'}</td>
+          <td class="cell-booyah font-mono">${Number(row.position) === 1 ? `${goxIcon('crown', 13)} SÍ` : '-'}</td>
           <td class="cell-ppts font-mono">${pts.placePts}</td>
           <td class="cell-kpts font-mono">${pts.killPts}</td>
           <td class="cell-tpts font-mono text-neon"><strong>${pts.total}</strong></td>
@@ -3641,7 +3643,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const tr = tbody.querySelector(`tr[data-score-row="${idx}"]`);
       if (!row || !tr) return;
       const pts = calcRowPoints(row.position, row.kills, t.scoringConfig);
-      tr.querySelector('.cell-booyah').textContent = Number(row.position) === 1 ? '👑 SÍ' : '-';
+      tr.querySelector('.cell-booyah').innerHTML = Number(row.position) === 1 ? `${goxIcon('crown', 13)} SÍ` : '-';
       tr.querySelector('.cell-ppts').textContent = pts.placePts;
       tr.querySelector('.cell-kpts').textContent = pts.killPts;
       tr.querySelector('.cell-tpts').innerHTML = `<strong>${pts.total}</strong>`;
@@ -4001,6 +4003,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function drawCanvasMedal(ctx, x, y, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(7, 0); ctx.lineTo(17, 0); ctx.lineTo(14, 12); ctx.lineTo(12, 15); ctx.lineTo(10, 12); ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(17, 0); ctx.lineTo(27, 0); ctx.lineTo(24, 12); ctx.lineTo(22, 15); ctx.lineTo(20, 12); ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(17, 22, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(6,9,8,0.48)';
+    ctx.stroke();
+    ctx.strokeStyle = '#07100b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const angle = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      const outerX = 17 + Math.cos(angle) * 7;
+      const outerY = 22 + Math.sin(angle) * 7;
+      const innerX = 17 + Math.cos(angle + Math.PI / 5) * 3;
+      const innerY = 22 + Math.sin(angle + Math.PI / 5) * 3;
+      if (i === 0) ctx.moveTo(outerX, outerY); else ctx.lineTo(outerX, outerY);
+      ctx.lineTo(innerX, innerY);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -4076,7 +4111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const roundsCount = Array.isArray(tournament.rounds) ? tournament.rounds.length : 0;
     ctx.fillStyle = '#9bb0a5';
     ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`${tournament.mode || 'Escuadra'}  •  ${tournament.region || 'Sudamérica'}  •  ${roundsCount} Ronda(s) Jugadas`, 196, 168);
+    ctx.fillText(`${tournament.mode || 'Escuadra'}  •  ${tournament.platform || 'Móvil'}  •  ${tournament.region || 'Sudamérica'}  •  ${roundsCount}/${Math.max(1, Number(tournament.matchesCount || 3))} partidas`, 196, 168);
 
     // Obtener Top 12
     const confirmedRegs = state.adminRegistrations.filter(r => r.tournamentId === tournament.id && r.status === 'confirmado');
@@ -4085,9 +4120,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Tarjetas Podio Top 3
     const podiumColors = [
-      { bg: 'rgba(250, 204, 21, 0.15)', border: '#facc15', accent: '#facc15', label: '👑 1° CAMPEÓN' },
-      { bg: 'rgba(203, 213, 225, 0.11)', border: '#cbd5e1', accent: '#cbd5e1', label: '🥈 2° LUGAR' },
-      { bg: 'rgba(251, 146, 60, 0.12)', border: '#fb923c', accent: '#fb923c', label: '🥉 3° LUGAR' }
+      { bg: 'rgba(250, 204, 21, 0.15)', border: '#facc15', accent: '#facc15', label: '1° CAMPEÓN' },
+      { bg: 'rgba(203, 213, 225, 0.11)', border: '#cbd5e1', accent: '#cbd5e1', label: '2° LUGAR' },
+      { bg: 'rgba(251, 146, 60, 0.12)', border: '#fb923c', accent: '#fb923c', label: '3° LUGAR' }
     ];
 
     const cardW = 308;
@@ -4108,9 +4143,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.lineWidth = i === 0 ? 3 : 2;
       ctx.stroke();
 
+      drawCanvasMedal(ctx, cx + 19, cy + 18, st.accent);
       ctx.fillStyle = st.accent;
       ctx.font = '800 20px "Oxanium", sans-serif';
-      ctx.fillText(st.label, cx + 20, cy + 38);
+      ctx.fillText(st.label, cx + 58, cy + 38);
 
       const tName = row
         ? `${row.teamTag ? `[${row.teamTag}] ` : ''}${row.teamName}`.slice(0, 19)
