@@ -516,6 +516,117 @@ document.addEventListener('DOMContentLoaded', () => {
     return data;
   }
 
+  // Consulta opcional en segundo plano; jamás se espera desde el submit del registro.
+  const UID_LOOKUP_ENDPOINT = 'https://hedam-backend.onrender.com/api/consultar-uid';
+  const UID_LOOKUP_TTL_MS = 6 * 60 * 60 * 1000;
+  const uidLookupCache = new Map();
+
+  function applyUidNickSuggestion(nick, nickInput, hintEl) {
+    if (!nick || !nickInput) return;
+    const current = String(nickInput.value || '').trim();
+    const previous = nickInput.dataset.uidSuggested || '';
+    if (!current || (nickInput.dataset.uidAuto === '1' && current === previous)) {
+      nickInput.value = nick;
+      nickInput.dataset.uidSuggested = nick;
+      nickInput.dataset.uidAuto = '1';
+      nickInput.dispatchEvent(new Event('input', { bubbles: true }));
+      if (hintEl) hintEl.textContent = `Nick sugerido por UID: ${nick}`;
+    } else if (hintEl) {
+      hintEl.textContent = `Nick detectado: ${nick}. Se conserva el nick que escribiste.`;
+    }
+  }
+
+  async function suggestNickForUid(uidRaw, nickInput, hintEl) {
+    const uid = String(uidRaw || '').trim();
+    if (!/^[0-9]{5,15}$/.test(uid) || !nickInput) return;
+    const cached = uidLookupCache.get(uid);
+    if (cached && cached.expiresAt > Date.now()) {
+      applyUidNickSuggestion(cached.nick, nickInput, hintEl);
+      return;
+    }
+
+    let timeoutId = null;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (controller) timeoutId = setTimeout(() => controller.abort(), 4200);
+    try {
+      const response = await fetch(`${UID_LOOKUP_ENDPOINT}?uid=${encodeURIComponent(uid)}`, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        signal: controller?.signal
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const nick = String(
+        data?.nick || data?.nickname || data?.player?.nick || data?.player?.nickname ||
+        data?.data?.nick || data?.data?.nickname || data?.result?.nick || ''
+      ).trim();
+      if (!nick) throw new Error('El endpoint no devolvió un nick.');
+      const entry = { nick, expiresAt: Date.now() + UID_LOOKUP_TTL_MS };
+      uidLookupCache.set(uid, entry);
+      try { sessionStorage.setItem(`goxcup_uid_nick_${uid}`, JSON.stringify(entry)); } catch (_) {}
+      applyUidNickSuggestion(nick, nickInput, hintEl);
+    } catch (error) {
+      if (hintEl && !nickInput.value.trim()) hintEl.textContent = 'No se pudo consultar el UID; escribe tu nick manualmente.';
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+  }
+
+  function bindUidNickLookup(uidInput, nickInput, hintEl) {
+    if (!uidInput || !nickInput || uidInput.dataset.uidLookupBound === '1') return;
+    uidInput.dataset.uidLookupBound = '1';
+    uidInput.addEventListener('blur', () => {
+      const uid = String(uidInput.value || '').trim();
+      try {
+        const raw = sessionStorage.getItem(`goxcup_uid_nick_${uid}`);
+        const cached = raw ? JSON.parse(raw) : null;
+        if (cached?.nick && cached.expiresAt > Date.now()) {
+          uidLookupCache.set(uid, cached);
+          applyUidNickSuggestion(cached.nick, nickInput, hintEl);
+          return;
+        }
+      } catch (_) {}
+      void suggestNickForUid(uid, nickInput, hintEl);
+    });
+    nickInput.addEventListener('input', () => {
+      if (nickInput.dataset.uidAuto === '1' && nickInput.value !== nickInput.dataset.uidSuggested) {
+        nickInput.dataset.uidAuto = '0';
+      }
+    });
+  }
+
+  bindUidNickLookup(
+    document.getElementById('reg-cap-uid'),
+    document.getElementById('reg-cap-nick'),
+    document.getElementById('reg-cap-nick-suggestion')
+  );
+  bindUidNickLookup(
+    document.getElementById('prof-uid'),
+    document.getElementById('prof-nick'),
+    document.getElementById('prof-nick-suggestion')
+  );
+
+  const extraRosterBox = document.getElementById('reg-extra-players-container');
+  extraRosterBox?.addEventListener('focusout', event => {
+    const uidInput = event.target;
+    if (!uidInput?.classList?.contains('extra-p-uid')) return;
+    const card = uidInput.closest('[data-extra-player]');
+    void suggestNickForUid(
+      uidInput.value,
+      card?.querySelector('.extra-p-nick'),
+      card?.querySelector('.extra-p-nick-suggestion')
+    );
+  });
+  extraRosterBox?.addEventListener('input', event => {
+    const nickInput = event.target;
+    if (nickInput?.classList?.contains('extra-p-nick') &&
+        nickInput.dataset.uidAuto === '1' &&
+        nickInput.value !== nickInput.dataset.uidSuggested) {
+      nickInput.dataset.uidAuto = '0';
+    }
+  });
+
   // ================= 6. ENRUTAMIENTO, NAVEGACIÓN Y ACCESOS SECRETOS ADMIN =================
   function switchPublicTab(tabName) {
     state.activePublicTab = tabName;
@@ -1460,6 +1571,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Campos dinámicos según modalidad (Solo / Dúo / Escuadra)
     const isSolo = t.mode === 'Solo';
+    const isDuo = t.mode === 'Dúo';
+    const isSquad = t.mode === 'Escuadra' || t.mode === 'Duelo de Escuadras';
     const teamNameWrap = document.getElementById('reg-team-name-wrap');
     const teamNameInput = document.getElementById('reg-team-name');
     const teamTagInput = document.getElementById('reg-team-tag');
@@ -1499,9 +1612,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Renderizar campos extra de jugadores según Dúo o Escuadra
     const extraContainer = document.getElementById('reg-extra-players-container');
     if (extraContainer) {
-      if (t.mode === 'Dúo') {
+      if (isDuo) {
         extraContainer.innerHTML = buildExtraPlayerCardHtml(2, 'JUGADOR 2 (TITULAR)', true);
-      } else if (t.mode === 'Escuadra') {
+      } else if (isSquad) {
         extraContainer.innerHTML = [
           buildExtraPlayerCardHtml(2, 'JUGADOR 2 (TITULAR)', true),
           buildExtraPlayerCardHtml(3, 'JUGADOR 3 (TITULAR)', true),
@@ -1557,6 +1670,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="form-field">
             <label>Nick en Free Fire ${required ? '*' : '(Opcional)'}</label>
             <input type="text" class="input-field extra-p-nick" placeholder="Nick Jugador ${num}" ${required ? 'required' : ''} />
+            <small class="uid-lookup-hint extra-p-nick-suggestion" aria-live="polite"></small>
           </div>
         </div>
       </div>
@@ -1820,12 +1934,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!capNick) return showRegError('Ingresa el Nick del Capitán.');
 
     const isSolo = t.mode === 'Solo';
+    const isDuo = t.mode === 'Dúo';
     const rawTeamName = String(document.getElementById('reg-team-name')?.value || '').trim();
     const rawTeamTag = String(document.getElementById('reg-team-tag')?.value || '').trim().toUpperCase();
     const teamName = isSolo ? capNick : rawTeamName;
     const teamTag = rawTeamTag;
+    let finalTeamName = teamName;
 
-    if (!isSolo && !teamName) return showRegError('Ingresa el Nombre de tu Equipo.');
     if (!isSolo && !teamTag) return showRegError('Ingresa el Tag de tu Equipo (2-5 letras).');
 
     const players = [{ uid: capUid, nick: capNick, role: 'capitan' }];
@@ -1937,18 +2052,32 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
+        const registrationOrdinal = Math.max(Number(tData.registrationSequence || 0), existingSnap.size) + 1;
+        finalTeamName = isSolo
+          ? capNick
+          : (rawTeamName || (isDuo ? `DÚO #${registrationOrdinal}` : `ESCUADRA #${registrationOrdinal}`));
+        const frozenRoster = players.map(player => ({
+          uid: String(player.uid),
+          nick: String(player.nick),
+          role: player.role
+        }));
+
         const regPayload = {
           tournamentId: t.id,
           tournamentTitle: tData.title || t.title,
           mode: tData.mode || t.mode,
           region: tData.region || t.region,
-          teamName,
+          teamName: finalTeamName,
+          teamNameAutoAssigned: !isSolo && !rawTeamName,
           teamTag,
           captainName: capNick,
           captainUid: capUid,
           captainWhatsapp: capWhatsapp,
           country,
-          players,
+          players: frozenRoster,
+          rosterSnapshot: frozenRoster,
+          rosterLocked: true,
+          rosterLockedAt: nowIso,
           playerUids,
           paymentMethodUsed,
           entryFeePaid: fee,
@@ -1969,7 +2098,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const nextStatus = nextConfirmed >= maxSlots ? 'lleno' : (tData.status || 'abierto');
           tx.update(tRef, {
             confirmedCount: nextConfirmed,
-            status: nextStatus
+            status: nextStatus,
+            registrationSequence: registrationOrdinal
           });
           if (usedOpRef) {
             tx.set(usedOpRef, {
@@ -1982,7 +2112,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         } else {
           tx.update(tRef, {
-            pendingCount: currPending + 1
+            pendingCount: currPending + 1,
+            registrationSequence: registrationOrdinal
           });
         }
       });
@@ -2000,7 +2131,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showRegistrationPassModal({
         regId: newRegRef.id,
         tournament: t,
-        teamName,
+        teamName: finalTeamName,
         teamTag,
         captainUid: capUid,
         captainNick: capNick,
@@ -2922,11 +3053,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const confirmedRegs = state.adminRegistrations.filter(r => r.tournamentId === t.id && r.status === 'confirmado');
       const finalLb = computeTournamentLeaderboard(t.rounds || [], t.scoringConfig, confirmedRegs);
       const champion = finalLb[0] || null;
+      const mvp = finalLb.find(row => row.isMvp) || null;
 
       await firestoreDb.collection('tournaments').doc(t.id).update({
         status: 'finalizado',
         leaderboard: finalLb,
         champion: champion ? { teamName: champion.teamName, teamTag: champion.teamTag, totalPoints: champion.totalPoints } : null,
+        mvp: mvp ? { regId: mvp.regId, teamName: mvp.teamName, teamTag: mvp.teamTag, kills: mvp.kills, totalPoints: mvp.totalPoints } : null,
+        mvpCriterion: 'Mayor cantidad de kills; desempate por puntaje total.',
         roomVault: { ...(t.roomVault || {}), visible: false },
         finalizedAt: new Date().toISOString()
       });
@@ -2970,7 +3104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await firestoreDb.collection('tournaments').doc(t.id).update({ statsApplied: true });
       }
 
-      showToast(`🏆 Torneo finalizado. Campeón: ${champion?.teamName || 'Registrado'}. Ranking Liga actualizado.`);
+      showToast(`Torneo finalizado. Campeón: ${champion?.teamName || 'Registrado'}. MVP: ${mvp?.teamName || 'Sin kills registradas'}.`);
     } catch (err) {
       showToast(`Error al finalizar torneo: ${err.message}`, true);
     }
@@ -3673,10 +3807,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const cleanKey = s => String(s || '')
-      .normalize('NFD')
+      .normalize('NFKD')
       .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[ıİ]/g, 'i')
       .replace(/[^a-zA-Z0-9]/g, '')
       .toLowerCase();
+
+    const levenshteinDistance = (a, b) => {
+      const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        let diagonal = prev[0];
+        prev[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const old = prev[j];
+          prev[j] = Math.min(
+            prev[j] + 1,
+            prev[j - 1] + 1,
+            diagonal + (a[i - 1] === b[j - 1] ? 0 : 1)
+          );
+          diagonal = old;
+        }
+      }
+      return prev[b.length];
+    };
+
+    const nickMatchScore = (lineClean, candidate) => {
+      if (lineClean.includes(candidate)) return 1;
+      if (candidate.length < 5 || lineClean.length < 5) return 0;
+      const allowedErrors = candidate.length >= 9 ? 2 : 1;
+      const minWindow = Math.max(4, candidate.length - 1);
+      const maxWindow = Math.min(lineClean.length, candidate.length + 1);
+      let best = 0;
+      for (let size = minWindow; size <= maxWindow; size++) {
+        for (let start = 0; start <= lineClean.length - size; start++) {
+          const sample = lineClean.slice(start, start + size);
+          const distance = levenshteinDistance(candidate, sample);
+          if (distance <= allowedErrors) best = Math.max(best, 1 - distance / Math.max(candidate.length, sample.length));
+        }
+      }
+      return best;
+    };
 
     const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const teamAcc = new Map();
@@ -3684,26 +3854,30 @@ document.addEventListener('DOMContentLoaded', () => {
     lines.forEach(line => {
       const lineClean = cleanKey(line);
       if (lineClean.length < 3) return;
+      let bestTeam = null;
+      let bestScore = 0;
 
       for (const team of rosterPayload) {
-        const candidates = [...(team.nicks || []), team.teamName, team.teamTag]
-          .map(cleanKey)
-          .filter(k => k.length >= 3);
-
-        const matched = candidates.some(cand => lineClean.includes(cand));
-        if (!matched) continue;
-
-        const nums = (line.match(/\b\d{1,2}\b/g) || []).map(n => parseInt(n, 10));
-        const cur = teamAcc.get(team.regId) || { regId: team.regId, position: 0, kills: 0 };
-        if (nums.length >= 2) {
-          if (!cur.position && nums[0] >= 1 && nums[0] <= 48) cur.position = nums[0];
-          cur.kills += nums[nums.length - 1];
-        } else if (nums.length === 1) {
-          cur.kills += nums[0];
+        const nickCandidates = (team.nicks || []).map(cleanKey).filter(k => k.length >= 3);
+        const nameCandidates = [team.teamName, team.teamTag].map(cleanKey).filter(k => k.length >= 4);
+        const score = [...nickCandidates, ...nameCandidates]
+          .reduce((best, candidate) => Math.max(best, nickMatchScore(lineClean, candidate)), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          bestTeam = team;
         }
-        teamAcc.set(team.regId, cur);
-        break;
       }
+
+      if (!bestTeam || bestScore < 0.78) return;
+      const nums = (line.match(/\b\d{1,2}\b/g) || []).map(n => parseInt(n, 10));
+      const cur = teamAcc.get(bestTeam.regId) || { regId: bestTeam.regId, position: 0, kills: 0 };
+      if (nums.length >= 2) {
+        if (!cur.position && nums[0] >= 1 && nums[0] <= 48) cur.position = nums[0];
+        cur.kills += nums[nums.length - 1];
+      } else if (nums.length === 1) {
+        cur.kills += nums[0];
+      }
+      teamAcc.set(bestTeam.regId, cur);
     });
 
     return Array.from(teamAcc.values());
