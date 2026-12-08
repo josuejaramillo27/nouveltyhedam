@@ -3090,11 +3090,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const confirmedRegs = state.adminRegistrations.filter(r => r.tournamentId === t.id && r.status === 'confirmado');
       const finalLb = computeTournamentLeaderboard(t.rounds || [], t.scoringConfig, confirmedRegs);
       const champion = finalLb[0] || null;
+      const mvp = getMvpRow(finalLb);
+      const mvpData = mvp ? {
+        regId: mvp.regId,
+        teamName: mvp.teamName,
+        teamTag: mvp.teamTag || '',
+        kills: Number(mvp.kills || 0),
+        totalPoints: Number(mvp.totalPoints || 0),
+        criteria: 'Mayor cantidad de kills; desempate por puntaje total.'
+      } : null;
 
       await firestoreDb.collection('tournaments').doc(t.id).update({
         status: 'finalizado',
         leaderboard: finalLb,
         champion: champion ? { teamName: champion.teamName, teamTag: champion.teamTag, totalPoints: champion.totalPoints } : null,
+        mvp: mvpData,
+        mvpCriteria: 'Mayor cantidad de kills; desempate por puntaje total.',
         roomVault: { ...(t.roomVault || {}), visible: false },
         finalizedAt: new Date().toISOString()
       });
@@ -3104,9 +3115,11 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let idx = 0; idx < finalLb.length; idx++) {
           const row = finalLb[idx];
           const reg = confirmedRegs.find(r => r.id === row.regId);
-          const roster = Array.isArray(reg?.players) && reg.players.length
-            ? reg.players
-            : (row.captainUid ? [{ uid: row.captainUid, nick: row.teamName }] : []);
+          const roster = Array.isArray(reg?.rosterSnapshot) && reg.rosterSnapshot.length
+            ? reg.rosterSnapshot
+            : (Array.isArray(reg?.players) && reg.players.length
+              ? reg.players
+              : (row.captainUid ? [{ uid: row.captainUid, nick: row.teamName }] : []));
 
           const isWinner = idx === 0 && (row.totalPoints > 0 || (t.rounds || []).length > 0);
 
@@ -3138,7 +3151,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await firestoreDb.collection('tournaments').doc(t.id).update({ statsApplied: true });
       }
 
-      showToast(`🏆 Torneo finalizado. Campeón: ${champion?.teamName || 'Registrado'}. Ranking Liga actualizado.`);
+      showToast(`Torneo finalizado. Campeón: ${champion?.teamName || 'Registrado'}. MVP: ${mvp?.teamName || 'Sin kills registradas'}. Ranking Liga actualizado.`);
     } catch (err) {
       showToast(`Error al finalizar torneo: ${err.message}`, true);
     }
@@ -3464,6 +3477,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tSnap = await tx.get(tRef);
         const tData = tSnap.data() || {};
         const nextConf = Math.max(0, Number(tData.confirmedCount || 0)) + 1;
+        const registrationOrder = Math.max(Number(tData.registrationSequence || 0), Number(tData.confirmedCount || 0) + Number(tData.pendingCount || 0)) + 1;
         tx.set(regRef, {
           tournamentId: t.id,
           tournamentTitle: t.title,
@@ -3471,6 +3485,10 @@ document.addEventListener('DOMContentLoaded', () => {
           region: t.region,
           teamName,
           teamTag,
+          registrationOrder,
+          rosterLocked: true,
+          rosterLockedAt: nowIso,
+          rosterSnapshot: players.map(p => ({ uid: p.uid, nick: p.nick, role: p.role })),
           captainName: capNick,
           captainUid: capUid,
           captainWhatsapp: whatsapp,
@@ -3488,7 +3506,7 @@ document.addEventListener('DOMContentLoaded', () => {
           verifiedAt: nowIso,
           verifiedBy: 'admin'
         });
-        tx.update(tRef, { confirmedCount: nextConf });
+        tx.update(tRef, { confirmedCount: nextConf, registrationSequence: registrationOrder });
       });
 
       closeModal('admin-manual-reg-modal');
@@ -3525,6 +3543,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const rounds = Array.isArray(t.rounds) ? t.rounds : [];
+    const matchLimit = Math.max(1, Number(t.matchesCount || 3));
+    const matchLimitBadge = document.getElementById('score-match-limit');
+    if (matchLimitBadge) matchLimitBadge.textContent = `${rounds.length} / ${matchLimit} partidas publicadas`;
     const prevVal = resetRoundSelect ? '__new__' : rSel.value;
 
     rSel.innerHTML = `<option value="__new__">+ Crear Nueva Ronda (${rounds.length + 1})</option>` +
@@ -3569,7 +3590,7 @@ document.addEventListener('DOMContentLoaded', () => {
         teamTag: reg.teamTag || '',
         captainUid: reg.captainUid || '',
         playerUids: Array.isArray(reg.playerUids) ? reg.playerUids : [],
-        nicks: Array.isArray(reg.players) ? reg.players.map(p => p.nick) : [reg.captainName],
+        nicks: Array.isArray(reg.rosterSnapshot) && reg.rosterSnapshot.length ? reg.rosterSnapshot.map(p => p.nick) : (Array.isArray(reg.players) ? reg.players.map(p => p.nick) : [reg.captainName]),
         position: saved ? Number(saved.position || 0) : 0,
         kills: saved ? Number(saved.kills || 0) : 0
       };
@@ -3582,7 +3603,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sc = scoringConfig || OFFICIAL_FF_SCORING;
     const p = Number(pos || 0);
     const k = Math.max(0, Number(kills || 0));
-    const placePts = p > 0 ? Number(sc.placementPoints?.[p] ?? 0) : 0;
+    const placePts = p > 0 ? Number(sc.placementPoints?.[p] ?? OFFICIAL_FF_SCORING.placementPoints[p] ?? 0) : 0;
     const killPts = k * Number(sc.killPoints ?? 1);
     return { placePts, killPts, total: placePts + killPts };
   }
@@ -3709,7 +3730,9 @@ document.addEventListener('DOMContentLoaded', () => {
         regId: r.regId,
         teamName: r.teamName,
         teamTag: r.teamTag,
-        nicks: r.nicks
+        nicks: r.nicks,
+        aliases: r.nicks,
+        normalizedAliases: r.nicks.map(normalizeFreeFireNick)
       }));
 
       let detectedResults = null;
@@ -3767,9 +3790,11 @@ document.addEventListener('DOMContentLoaded', () => {
       `Cruza los nombres/nicks visibles en las imágenes con esta lista JSON oficial de equipos/jugadores inscritos:`,
       JSON.stringify(rosterPayload),
       `Reglas de extracción:`,
-      `1. Empareja cada jugador o equipo visible aunque tenga símbolos decorativos (•, ×, |, clanes) con el regId correspondiente de la lista.`,
-      `2. En Dúo o Escuadra, si aparecen varios integrantes del mismo equipo, la posición del equipo es su puesto de escuadra (#1, #2, etc.) y sus kills son la suma de las eliminaciones (kills) de los integrantes de ese equipo visibles.`,
-      `3. Devuelve ÚNICAMENTE un objeto JSON válido con este formato exacto: {"results":[{"regId":"...","position":1,"kills":10}]}.`
+      `1. Empareja los nicks aunque usen fuentes unicode estilizadas, alfabetos matemáticos, letras parecidas de otros alfabetos, diacríticos, espacios o símbolos decorativos; normaliza Unicode y prioriza los alias exactos del roster.`,
+      `2. No confundas dos jugadores con nicks similares. Si la coincidencia es ambigua, omítela en lugar de inventar un resultado.`,
+      `3. En Dúo, Escuadra o Duelo de Escuadras, agrupa a todos los integrantes del mismo regId; la posición es la del equipo y las kills son la suma de los integrantes visibles.`,
+      `4. Compara todas las capturas y evita contar dos veces una misma fila que aparezca repetida.`,
+      `5. Devuelve ÚNICAMENTE un objeto JSON válido con este formato exacto: {"results":[{"regId":"...","position":1,"kills":10}]}.`
     ].join('\n');
 
     const parts = [{ text: promptText }];
@@ -3840,38 +3865,39 @@ document.addEventListener('DOMContentLoaded', () => {
       await worker.terminate();
     }
 
-    const cleanKey = s => String(s || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9]/g, '')
-      .toLowerCase();
-
-    const lines = combinedText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const lines = combinedText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const teamAcc = new Map();
+    const seenLines = new Set();
 
     lines.forEach(line => {
-      const lineClean = cleanKey(line);
-      if (lineClean.length < 3) return;
+      const lineKey = normalizeFreeFireNick(line);
+      if (lineKey.length < 3) return;
+      const nums = (line.match(/\b\d{1,2}\b/g) || []).map(n => parseInt(n, 10));
+      const signature = `${lineKey}|${nums.join(':')}`;
+      if (seenLines.has(signature)) return;
+      seenLines.add(signature);
 
-      for (const team of rosterPayload) {
-        const candidates = [...(team.nicks || []), team.teamName, team.teamTag]
-          .map(cleanKey)
-          .filter(k => k.length >= 3);
+      const candidates = rosterPayload.map(team => {
+        const aliases = [...(team.nicks || []), team.teamName, team.teamTag]
+          .filter(Boolean)
+          .map(nick => ({ nick, score: bestNickSimilarity(nick, line) }))
+          .filter(item => item.score >= (normalizeFreeFireNick(item.nick).length >= 7 ? 0.76 : 0.82))
+          .sort((a, b) => b.score - a.score);
+        return { team, score: aliases[0]?.score || 0 };
+      }).sort((a, b) => b.score - a.score);
 
-        const matched = candidates.some(cand => lineClean.includes(cand));
-        if (!matched) continue;
+      const best = candidates[0];
+      const second = candidates[1];
+      if (!best || best.score < 0.76 || (second && best.score - second.score < 0.08)) return;
 
-        const nums = (line.match(/\b\d{1,2}\b/g) || []).map(n => parseInt(n, 10));
-        const cur = teamAcc.get(team.regId) || { regId: team.regId, position: 0, kills: 0 };
-        if (nums.length >= 2) {
-          if (!cur.position && nums[0] >= 1 && nums[0] <= 48) cur.position = nums[0];
-          cur.kills += nums[nums.length - 1];
-        } else if (nums.length === 1) {
-          cur.kills += nums[0];
-        }
-        teamAcc.set(team.regId, cur);
-        break;
+      const current = teamAcc.get(best.team.regId) || { regId: best.team.regId, position: 0, kills: 0 };
+      if (nums.length >= 2) {
+        if (!current.position && nums[0] >= 1 && nums[0] <= 48) current.position = nums[0];
+        current.kills += nums[nums.length - 1];
+      } else if (nums.length === 1) {
+        current.kills += nums[0];
       }
+      teamAcc.set(best.team.regId, current);
     });
 
     return Array.from(teamAcc.values());
@@ -3905,6 +3931,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const prevRounds = Array.isArray(t.rounds) ? [...t.rounds] : [];
     const existIdx = prevRounds.findIndex(r => r.id === roundId);
+    const matchLimit = Math.max(1, Number(t.matchesCount || 3));
+    if (existIdx === -1 && prevRounds.length >= matchLimit) {
+      showToast(`Este torneo está configurado para ${matchLimit} partidas. Edita el torneo para ampliar el límite antes de crear otra ronda.`, true);
+      return;
+    }
     const roundObj = {
       id: roundId,
       name: roundName,
