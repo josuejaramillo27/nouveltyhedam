@@ -198,6 +198,8 @@ document.addEventListener('DOMContentLoaded', () => {
       trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
       skull: '<path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/><path d="M10 16h4m-2-2v2"/>',
       star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l6.9-1L12 2Z"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+      externalLink: '<path d="M14 3h7v7M21 3l-9 9"/><path d="M10 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
       x: '<path d="m18 6-12 12M6 6l12 12"/>'
     };
     const body = shapes[name] || shapes.target;
@@ -2374,7 +2376,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const title = t?.title || reg.tournamentTitle || 'Torneo GOXCUP';
         const vault = t?.roomVault || {};
         let statusPill = `<span class="badge badge-neon">${iconSvg('checkCircle',13)} CUPO CONFIRMADO</span>`;
-        if (reg.status === 'pendiente_revision') statusPill = `<span class="badge badge-gold">⏳ PAGO EN REVISIÓN</span>`;
+        if (reg.status === 'pendiente_revision') statusPill = `<span class="badge badge-gold">${iconSvg('clock',13)} PAGO EN REVISIÓN</span>`;
         if (reg.status === 'rechazado') statusPill = `<span class="badge badge-red">${iconSvg('x',13)} RECHAZADO</span>`;
 
         let vaultHtml = '';
@@ -2415,7 +2417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (reg.status === 'pendiente_revision') {
           vaultHtml = `
             <div class="room-vault-locked" style="border-color:var(--gold);">
-              ⏳ <strong>Comprobante en revisión:</strong> Tu pago está siendo verificado por el Administrador. La Bóveda de Sala se desbloqueará al aprobarse tu cupo.
+              ${iconSvg('clock',14)} <strong>Comprobante en revisión:</strong> Tu pago está siendo verificado por el Administrador. La Bóveda de Sala se desbloqueará al aprobarse tu cupo.
             </div>
           `;
         } else {
@@ -3212,7 +3214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">Roster: ${rosterStr}</div>
             ${r.captainWhatsapp ? `
               <div style="font-size:0.78rem;margin-top:3px;">
-                WhatsApp Capitán: <a href="https://wa.me/${escHtml(waDigits)}" target="_blank" rel="noopener" class="text-neon font-mono">${escHtml(r.captainWhatsapp)} ↗</a>
+                WhatsApp Capitán: <a href="https://wa.me/${escHtml(waDigits)}" target="_blank" rel="noopener" class="text-neon font-mono">${escHtml(r.captainWhatsapp)} ${iconSvg('externalLink',12)}</a>
               </div>
             ` : ''}
           </div>
