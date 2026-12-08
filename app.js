@@ -1588,7 +1588,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (capRoleBadge) capRoleBadge.textContent = 'DATOS DEL JUGADOR (SOLO)';
     } else {
       teamNameWrap?.classList.remove('view-hidden');
-      if (teamNameInput) { teamNameInput.required = true; teamNameInput.value = ''; }
+      if (teamNameInput) { teamNameInput.required = false; teamNameInput.value = ''; }
       if (teamTagInput) { teamTagInput.required = true; teamTagInput.value = ''; }
       if (teamTagLabel) teamTagLabel.textContent = 'Tag del Equipo (2-5 letras) *';
       if (capRoleBadge) capRoleBadge.textContent = 'CAPITÁN (JUGADOR 1)';
