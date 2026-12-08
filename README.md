@@ -1,18 +1,25 @@
-# HEDAMPRO - Módulo de Novedades y Anuncios
+# GOXCUP — Plataforma PWA de Torneos Oficiales Free Fire
 
-Módulo interactivo oficial de Novedades y Comunicados de **HEDAMPRO** desarrollado en **HTML5, CSS3 y JavaScript Puro (Vanilla JS)**. Sin dependencias, sin Vite ni compiladores. Funciona abriendo directamente `index.html` en cualquier navegador web o en cualquier servidor estático (como GitHub Pages).
+Plataforma competitiva Esports **Mobile-First & PWA** construida con **HTML5, CSS3, Vanilla JavaScript (ES6+), Tesseract.js v5, Gemini Vision AI y Firebase v10 Compat** (Cloud Firestore, Firebase Authentication y Firebase Cloud Messaging).
 
-## Estructura de Archivos
+## Características Principales
 
-- `index.html`: Estructura principal con las vistas de Cliente, Pop-up inmersivo, Login seguro y Panel de Administración.
-- `style.css`: Estilos visuales completos, paleta Rojo/Blanco/Negro, soporte para Modo Claro/Oscuro y animaciones.
-- `app.js`: Lógica completa de la aplicación, métricas, persistencia en `localStorage`, moderación de comentarios y enrutamiento por hash (`#/` y `#/admin`).
-- `assets/`: Imágenes oficiales (`logohedam.png`, `mascot.png`).
+- **Torneos e Inscripción Inteligente:** Soporte dinámico para modalidades **Solo**, **Dúo** y **Escuadra** (con suplente opcional), validación estricta de UIDs únicos y autocompletado de Capitán.
+- **Verificación Automática de Pagos (Motor OCR + Doble Candado):** Escaneo local en navegador (`ocr-comprobantes.js`) con doble pase ROI de monto, limpieza anti-trampas, validación de titular/celular contra `settings/goxcup_config.paymentMethods` y bloqueo instantáneo de comprobantes reutilizados mediante `used_operations/{nroOperacion}` con transacciones atómicas en Firestore.
+- **Bóveda Privada de Sala (ID y Contraseña):** Acceso exclusivo en tiempo real para jugadores con inscripción `confirmado` desde **Mis Torneos**, con copiado en 1 clic.
+- **Tabla en Vivo y Liga GOXCUP:** Clasificación general y por torneo actualizada al instante (`onSnapshot`), resaltando Top 1/2/3, Booyahs, MVP de Kills y desglose por Mapa/Ronda.
+- **Panel de Administración Seguro (`#admin`):**
+  - Autenticación oficial mediante **Firebase Authentication** (Email/Password).
+  - Separación de secretos: API Key de Visión IA almacenada únicamente en `settings/admin_secrets`.
+  - Lector automático de capturas de resultados de partida con **Gemini 2.5 Flash** (o Endpoint propio) + fallback local con **Tesseract.js**.
+  - Generador de Flyer Oficial de Resultados en **Canvas PNG (1080x1350)** listo para redes sociales.
+  - Notificaciones Push Web FCM conectadas al backend en Render.
 
-## Uso y Acceso
+## Estructura del Proyecto
 
-- **Abrir localmente:** Simplemente haz doble clic en `index.html` en tu computadora para abrirlo en tu navegador.
-- **Acceso Administrativo:**
-  - Presiona `Ctrl + Shift + A` o haz **5 clics rápidos en el logo de HedamPro**.
-  - O accede a `index.html#admin`.
-  - Credenciales: Usuario `admin` | Contraseña `hedam2026`.
+- `index.html`: Estructura principal SPA/PWA (Vistas Públicas, Modales, Login Firebase Auth y Centro de Comando Admin).
+- `style.css`: Sistema visual Esports GOXCUP con Tema Oscuro (`#060908` + Verde Neón `#22c55e`) y Tema Claro (`#f4f7f5` + `#15803d`).
+- `ocr-comprobantes.js`: Motor OCR anti-fraude adaptado a Cloud Firestore v10 Compat.
+- `app.js`: Lógica en tiempo real, transacciones atómicas, lector IA de partidas, generador Canvas PNG y Push FCM.
+- `manifest.json` & `sw.js`: Configuración PWA instalable (`goxcup-cache-v1`).
+- `goxcup_logoo.jpeg`: Emblema oficial de la plataforma.

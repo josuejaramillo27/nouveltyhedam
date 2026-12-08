@@ -1,42 +1,36 @@
 {
-  "name": "HedamPro",
-  "short_name": "HedamPro",
-  "description": "Noticias, actualizaciones y anuncios oficiales de la plataforma HEDAMPRO.",
+  "name": "GOXCUP | Torneos Oficiales Free Fire",
+  "short_name": "GOXCUP",
+  "description": "Plataforma competitiva Esports para organizar y jugar torneos de Free Fire con verificación automática OCR, bóveda de sala y tabla en tiempo real.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#08090c",
-  "theme_color": "#ff1e27",
+  "background_color": "#060908",
+  "theme_color": "#060908",
   "lang": "es",
   "categories": [
-    "news",
-    "productivity",
-    "utilities"
+    "games",
+    "sports",
+    "entertainment"
   ],
   "icons": [
     {
-      "src": "assets/icon-192.png",
+      "src": "goxcup_logoo.jpeg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "assets/icon-512.png",
+      "src": "goxcup_logoo.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "assets/icon-maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "assets/icon-maskable-512.png",
+      "src": "goxcup_logoo.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "maskable"
     }
   ]

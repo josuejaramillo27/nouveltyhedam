@@ -2,1043 +2,1170 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HEDAMPRO | Novedades y Anuncios Oficiales</title>
-  <meta name="theme-color" content="#ff1e27" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>GOXCUP | Torneos Oficiales de Free Fire</title>
+  <meta name="description" content="GOXCUP — Plataforma profesional Esports para torneos competitivos de Free Fire. Inscripción instantánea, verificación automática, bóveda de sala y tabla en vivo." />
+  <meta name="theme-color" content="#060908" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="HedamPro" />
+  <meta name="apple-mobile-web-app-title" content="GOXCUP" />
+
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="assets/icon-512.png" />
-  <link rel="icon" type="image/png" href="assets/logohedam.png" />
-  <!-- Google Fonts: Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" href="goxcup_logoo.jpeg" />
+  <link rel="icon" type="image/jpeg" href="goxcup_logoo.jpeg" />
+
+  <!-- Google Fonts: Oxanium, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oxanium:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="style.css" />
-  <!-- Firebase App y Cloud Firestore SDKs (Compat v10) -->
+
+  <!-- Firebase v10 Compat SDKs (App, Auth, Cloud Firestore, Cloud Messaging) -->
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-messaging-compat.js"></script>
+
+  <!-- Motor OCR GOXCUP + Lógica Principal -->
+  <script defer src="ocr-comprobantes.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <div class="app-layout">
-    <!-- Header -->
-    <header class="header">
+  <div class="bg-radial-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ================= HEADER PRINCIPAL ================= -->
+    <header class="site-header">
       <div class="header-inner">
-        <div class="header-title-container">
-          <div id="logo-clickable" style="cursor: pointer; display: flex; align-items: center; gap: 12px; user-select: none;" title="HEDAMPRO">
-            <img src="assets/logohedam.png" alt="Logo HedamPro" style="height: 38px; width: auto; object-fit: contain;" />
-            <span style="font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; color: var(--text-main); text-transform: uppercase;">
-              HEDAM<span style="color: var(--accent-red);">PRO</span>
-            </span>
+        <!-- Brand / Logo (5 clics rápidos = #admin) -->
+        <div id="logo-clickable" class="brand-lockup" role="button" tabindex="0" title="GOXCUP Esports">
+          <div class="brand-logo-wrap">
+            <img
+              src="goxcup_logoo.jpeg"
+              alt="Logo GOXCUP"
+              class="brand-logo-img"
+              onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src='assets/goxcup_logoo.jpeg';}"
+            />
           </div>
-
-          <div class="header-divider"></div>
-
-          <div class="header-text">
-            <h1>NOVEDADES</h1>
-            <p>Todas las noticias y anuncios de la plataforma</p>
+          <div class="brand-text">
+            <span class="brand-name">GOX<span class="brand-accent">CUP</span></span>
+            <span class="brand-sub">FREE FIRE ESPORTS</span>
           </div>
         </div>
 
-        <!-- Acciones Rápidas: Instalar App, Notificaciones y Selector de Tema -->
+        <!-- Navegación Desktop -->
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <button type="button" class="nav-tab-btn active" data-public-tab="tournaments">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span>Torneos</span>
+          </button>
+          <button type="button" class="nav-tab-btn" data-public-tab="my-tournaments">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Mis Torneos</span>
+            <span id="nav-vault-dot" class="nav-live-dot view-hidden" title="Sala disponible"></span>
+          </button>
+          <button type="button" class="nav-tab-btn" data-public-tab="ranking">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+            <span>Ranking Liga</span>
+          </button>
+        </nav>
+
+        <!-- Acciones PWA, Notificaciones, Caché y Tema -->
         <div class="header-actions">
-          <!-- NUEVO: Botón Limpiar Caché (Color Azul) -->
-          <button id="header-refresh-btn" class="btn-outline" style="border-color: #3b82f6; color: #3b82f6; padding: 8px 12px;" onclick="window.hedamApp.hardRefresh()" title="Limpiar caché y actualizar">
-            <span class="vector-icon-wrap" style="color: #3b82f6;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            </span>
-          </button>
-          <!-- Botón Descargar / Instalar App (Visible para todos) -->
-          <button id="pwa-install-header-btn" class="btn-outline pwa-install-btn" title="Descargar e Instalar App">
-            <span class="vector-icon-wrap anim-bounce" style="color: var(--accent-red);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </span>
-            <span>Instalar</span>
+          <button type="button" id="pwa-install-header-btn" class="icon-action-btn btn-install-pwa" title="Instalar App GOXCUP">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="btn-label-desktop">Instalar</span>
           </button>
 
-          <!-- Botón Activar Notificaciones -->
-          <button id="notification-header-btn" class="btn-outline" style="padding: 8px 12px;" title="Activar notificaciones de novedades">
-            <span class="vector-icon-wrap anim-shake" style="color: var(--accent-green);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            </span>
+          <button type="button" id="notification-header-btn" class="icon-action-btn" title="Activar notificaciones de torneos y salas">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           </button>
 
-          <!-- Botón Perfil / Alias del Usuario (Cambiar Nombre cada 15 días) -->
-          <button id="user-profile-header-btn" class="btn-outline" style="padding: 8px 12px;" title="Mi Perfil y Alias de Comentarios">
-            <span class="vector-icon-wrap" style="color: var(--accent-red);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
+          <button type="button" id="header-refresh-btn" class="icon-action-btn" title="Limpiar caché y actualizar app">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
 
-          <!-- Theme Switcher -->
-          <div id="theme-toggle" class="theme-switch" role="button" tabindex="0" title="Cambiar tema">
-            <div class="theme-switch-icons">
-              <!-- Moon SVG -->
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-              <!-- Sun SVG -->
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-              </svg>
-            </div>
-            <div id="theme-thumb" class="theme-switch-thumb">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </div>
-          </div>
+          <button type="button" id="theme-toggle" class="theme-switch" title="Cambiar Tema Oscuro / Claro" aria-label="Cambiar tema">
+            <span id="theme-thumb" class="theme-switch-thumb">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
-      
-      <!-- ================= VISTA CLIENTE ================= -->
+    <!-- ================= CONTENIDO PRINCIPAL ================= -->
+    <main class="main-container">
+
+      <!-- =========================================================
+           VISTA PÚBLICA JUGADORES (#client-view)
+      ========================================================== -->
       <section id="client-view">
-        
-        <!-- NUEVO: CONTENEDOR DEL BANNER PROMOCIONAL (468x60 / Responsivo) -->
-        <div id="promo-banner-container" class="promo-banner-wrapper view-hidden">
-          <!-- Inyectado dinámicamente por app.js -->
-        </div>
 
-        <!-- ================= FASE 2: BOTÓN INTELIGENTE CHAT GLOBAL ================= -->
-        <div id="client-chat-trigger-container" style="width: 100%; display: flex; justify-content: center; margin-bottom: 28px; padding: 0 10px;">
-           <button id="main-chat-btn" onclick="window.hedamApp.openGlobalChat()" class="btn-neon-chat chat-offline">
-              
-              <!-- Etiqueta Flotante EN VIVO -->
-              <div id="chat-btn-badge" class="chat-floating-badge view-hidden">
-                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5A5 5 0 0 1 8.5 8.5"/><path d="M15.5 15.5a5 5 0 0 0 0-7"/><path d="M5 19a10 10 0 0 1 0-14"/><path d="M19 19a10 10 0 0 0 0-14"/></svg>
-                 EN VIVO
+        <!-- 1. PESTAÑA: TORNEOS (INICIO) -->
+        <div id="public-tab-tournaments" class="public-tab-pane">
+          <!-- Banner Promocional Configurable desde Admin -->
+          <div id="promo-banner-container" class="promo-banner-box view-hidden"></div>
+
+          <!-- Hero Competitivo + Botón Grupo Oficial WhatsApp -->
+          <div class="hero-strip">
+            <div class="hero-copy">
+              <div class="hero-kicker">
+                <span class="pulse-dot"></span>
+                <span>PLATAFORMA COMPETITIVA FREE FIRE</span>
               </div>
-
-              <!-- Icono Izquierdo con Punto de Estado -->
-              <div class="neon-icon-circle">
-                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                 <span id="chat-btn-dot" class="chat-status-dot offline"></span>
-              </div>
-              
-              <!-- Texto Central -->
-              <div class="neon-text-container">
-                 <h3>ÚNETE AL CHAT GLOBAL</h3>
-                 <p class="neon-subtext">Mensajes en tiempo real de la comunidad</p>
-              </div>
-              
-              <!-- Flecha Derecha -->
-              <div class="neon-arrow-circle">
-                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </div>
-              
-           </button>
-        </div>
-
-        <!-- Layout Dividido: Lateral Izquierdo + Lector Principal -->
-        <div class="client-layout-container" id="news-feed-container">
-          <!-- Inyectado dinámicamente por app.js -->
-        </div>
-      </section>
-
-      <!-- ================= MODAL POP-UP CLIENTE ================= -->
-      <div id="modal-overlay" class="modal-overlay view-hidden">
-        <div class="modal-content" onclick="event.stopPropagation()">
-          
-          <!-- Mascota asomada agarrando el borde -->
-          <div class="mascot-container">
-            <img src="assets/mascot.png" alt="Mascota HedamPro" />
-          </div>
-
-          <!-- Botón de cierre X Vectorial -->
-          <button id="modal-close-btn" class="modal-close" title="Cerrar novedad">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-
-          <!-- CABECERA FIJA DEL MODAL -->
-          <div class="modal-header-fixed">
-            <!-- Badge: NUEVA NOVEDAD Vectorial Animado -->
-            <div style="display: flex; align-items: center;">
-              <span style="background: var(--accent-red); color: white; padding: 6px 14px; border-radius: 9999px; font-size: 0.78rem; font-weight: 900; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 12px var(--accent-red-glow); letter-spacing: 0.5px;">
-                <span class="vector-icon-wrap anim-shake">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-                </span>
-                <span>NUEVA NOVEDAD</span>
-              </span>
+              <h1 class="hero-title">DOMINA LA ARENA EN <span class="text-neon">GOXCUP</span></h1>
+              <p class="hero-desc">Inscripción automática en segundos, Bóveda privada de ID/Contraseña de sala y Tabla de Posiciones en tiempo real.</p>
             </div>
-
-            <!-- Título + Ilustración Vectorial -->
-            <div class="modal-title-row">
-              <div style="flex: 1;">
-                <h2 id="modal-title" style="font-size: 1.85rem; font-weight: 900; line-height: 1.15; text-transform: uppercase;">
-                  <!-- Título inyectado por JS -->
-                </h2>
-              </div>
-
-              <!-- Vector Browser Mockup con Iconos Vectoriales -->
-              <div class="browser-vector">
-                <div class="browser-dots">
-                  <div class="browser-dot" style="background: #ff5f56;"></div>
-                  <div class="browser-dot" style="background: #ffbd2e;"></div>
-                  <div class="browser-dot" style="background: #27c93f;"></div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <div style="width: 30px; height: 30px; border-radius: 50%; background: var(--accent-red); display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 6px rgba(255,30,39,0.3);">
-                    <span class="vector-icon-wrap anim-pulse">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    </span>
-                  </div>
-                  <div style="flex: 1; height: 18px; background: var(--accent-red); border-radius: 4px; display: flex; align-items: center; justify-content: center;">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- CUERPO CON SCROLL INDEPENDIENTE (IMAGEN, TEXTO, COMENTARIOS) -->
-          <div class="modal-body-scrollable">
-            <!-- Imagen opcional de la novedad -->
-            <div id="modal-image-container" class="view-hidden" style="margin-bottom: 18px;">
-              <img id="modal-image" src="" alt="Banner novedad" style="width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; border: 1px solid #eee;" />
-            </div>
-
-            <!-- Cuerpo formateado del anuncio -->
-            <div id="modal-body-content" style="margin-bottom: 16px;">
-              <!-- Párrafos y viñetas inyectados por JS -->
-            </div>
-
-            <!-- Drawer de Comentarios -->
-            <div id="modal-comments-drawer" class="view-hidden" style="margin-top: 20px; border-top: 2px solid #eef1f6; padding-top: 18px;">
-              <h4 style="font-size: 1.05rem; font-weight: 800; color: #0e1118; margin-bottom: 12px; display: flex; justify-content: space-between;">
-                <span>Hilo de Comentarios</span>
-                <span id="modal-comments-count" style="font-size: 0.82rem; color: #687285; font-weight: 600;">0 mensajes</span>
-              </h4>
-
-              <div id="modal-comments-list" style="max-height: 190px; overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
-                <!-- Comentarios inyectados -->
-              </div>
-
-              <!-- Formulario para dejar comentario -->
-              <form id="modal-comment-form" style="display: flex; flex-direction: column; gap: 8px;">
-                <div id="modal-comment-fields-container" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <input id="comment-author-input" type="text" placeholder="Tu alias o nombre" style="flex: 0 0 140px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #dce2ee; font-size: 0.85rem; outline: none; color: #000000; background: #ffffff;" />
-                  <input id="comment-text-input" type="text" required placeholder="Escribe una opinión o consulta..." style="flex: 1; min-width: 170px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #dce2ee; font-size: 0.85rem; outline: none; color: #000000; background: #ffffff;" />
-                  <button type="submit" class="btn-primary" style="padding: 0 20px; border-radius: 10px; box-shadow: none; display: flex; align-items: center; justify-content: center;" title="Enviar">
-                    <span class="vector-icon-wrap vector-hover-slide">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                    </span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <!-- FOOTER FIJO CON BOTONES DE ACCIÓN SIEMPRE VISIBLES A PRIMERA VISTA -->
-          <div class="modal-actions-footer">
-            <a id="modal-cta-link" href="#" target="_blank" class="btn-primary modal-action-btn">
-              <span class="vector-icon-wrap vector-hover-bounce">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-              </span>
-              <span id="modal-cta-text">VER AHORA</span>
-              <span class="vector-icon-wrap vector-hover-slide">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </span>
-            </a>
-
-            <button id="modal-comments-toggle-btn" class="btn-secondary modal-action-btn">
-              <span class="vector-icon-wrap vector-hover-bounce">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <span id="modal-comments-toggle-text">COMENTAR NOVEDAD</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= VISTA LOGIN ADMIN ================= -->
-      <section id="admin-login-view" class="view-hidden">
-        <div style="display: flex; align-items: center; justify-content: center; min-height: 65vh; padding: 20px;">
-          <div class="card" style="max-width: 420px; width: 100%; padding: 36px; border-radius: 24px; position: relative; overflow: hidden;">
-            <div style="position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 180px; height: 180px; background: radial-gradient(circle, rgba(255, 30, 39, 0.25) 0%, transparent 70%); pointer-events: none;"></div>
-
-            <div style="text-align: center; margin-bottom: 28px;">
-              <div style="width: 64px; height: 64px; border-radius: 20px; background: rgba(255, 30, 39, 0.1); border: 1px solid rgba(255, 30, 39, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--accent-red);" class="anim-pulse">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </div>
-              <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 6px;">Acceso Administrativo</h2>
-              <p style="color: var(--text-muted); font-size: 0.85rem;">
-                Área restringida para moderadores de HedamPro
-              </p>
-            </div>
-
-            <div id="login-error-box" class="view-hidden" style="background: rgba(255, 30, 39, 0.1); border: 1px solid rgba(255, 30, 39, 0.3); color: #ff4d4d; padding: 12px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-              <span class="vector-icon-wrap anim-shake" style="color: #ff4d4d;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </span>
-              <span id="login-error-text">Credenciales incorrectas.</span>
-            </div>
-
-            <form id="admin-login-form">
-              <div style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-muted);">Usuario</label>
-                <div style="position: relative;">
-                  <input id="login-user" type="text" required placeholder="ej. admin" class="input-field" style="padding-left: 42px; margin-bottom: 0;" />
-                  <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; pointer-events: none;">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                  </span>
-                </div>
-              </div>
-
-              <div style="margin-bottom: 24px;">
-                <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-muted);">Contraseña</label>
-                <div style="position: relative;">
-                  <input id="login-pass" type="password" required placeholder="••••••••" class="input-field" style="padding-left: 42px; margin-bottom: 0;" />
-                  <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; pointer-events: none;">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  </span>
-                </div>
-              </div>
-
-              <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem;">
-                Ingresar al Panel
-              </button>
-            </form>
-
-            <div style="margin-top: 15px; text-align: center;">
-              <a href="#/" style="font-size: 0.82rem; color: var(--text-muted); text-decoration: underline; display: inline-flex; align-items: center; gap: 6px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                <span>Volver al sitio público</span>
+            <div id="whatsapp-cta-wrapper" class="hero-cta-wrap view-hidden">
+              <a id="whatsapp-official-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-neon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span id="whatsapp-official-label">ÚNETE AL GRUPO OFICIAL DE WHATSAPP</span>
               </a>
             </div>
           </div>
+
+          <!-- Barra de Filtros Rápidos -->
+          <div class="filters-bar">
+            <div class="filters-row-top">
+              <div class="status-pills" role="tablist" aria-label="Filtrar por estado">
+                <button type="button" class="filter-pill active" data-filter-status="todos">Todos</button>
+                <button type="button" class="filter-pill" data-filter-status="abiertos">Abiertos</button>
+                <button type="button" class="filter-pill" data-filter-status="en_curso">En Curso</button>
+                <button type="button" class="filter-pill" data-filter-status="finalizados">Finalizados</button>
+              </div>
+              <div class="search-mini-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="filter-search-input" class="input-clean" placeholder="Buscar torneo..." />
+              </div>
+            </div>
+
+            <div class="filters-row-selects">
+              <div class="filter-select-group">
+                <label for="filter-region">Región</label>
+                <select id="filter-region" class="select-clean">
+                  <option value="todas">Todas las regiones</option>
+                  <option value="Sudamérica">Sudamérica</option>
+                  <option value="EE.UU.">EE.UU.</option>
+                  <option value="Norteamérica">Norteamérica</option>
+                  <option value="Brasil">Brasil</option>
+                  <option value="Europa">Europa</option>
+                  <option value="Global">Global</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="filter-mode">Modalidad</label>
+                <select id="filter-mode" class="select-clean">
+                  <option value="todos">Todos (Solo / Dúo / Escuadra)</option>
+                  <option value="Solo">Solo</option>
+                  <option value="Dúo">Dúo</option>
+                  <option value="Escuadra">Escuadra</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="filter-cost">Inscripción</label>
+                <select id="filter-cost" class="select-clean">
+                  <option value="todos">Todos</option>
+                  <option value="gratis">Gratis</option>
+                  <option value="pago">De Pago</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid de Tarjetas de Torneos -->
+          <div id="tournaments-grid" class="tournaments-grid">
+            <!-- Renderizado dinámico por app.js -->
+          </div>
+        </div>
+
+        <!-- 2. PESTAÑA: MIS TORNEOS E HISTORIAL (PERFIL DEL JUGADOR) -->
+        <div id="public-tab-my-tournaments" class="public-tab-pane view-hidden">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">MI PERFIL COMPETITIVO &amp; BÓVEDA DE SALA</h2>
+              <p class="section-subtitle">Vincula tu UID de Free Fire para ver tus torneos inscritos, copiar ID/Contraseña de sala y revisar tu historial.</p>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Vinculación de Perfil (UID Free Fire) -->
+          <div class="card-panel profile-card">
+            <form id="player-profile-form" class="profile-form-grid">
+              <div class="form-field">
+                <label for="prof-uid">UID de Free Fire *</label>
+                <input type="text" id="prof-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
+              </div>
+              <div class="form-field">
+                <label for="prof-nick">Nick en el Juego *</label>
+                <input type="text" id="prof-nick" class="input-field" placeholder="Ej: GOX•SHADOW" required />
+              </div>
+              <div class="form-field">
+                <label for="prof-whatsapp">WhatsApp *</label>
+                <input type="tel" id="prof-whatsapp" class="input-field font-mono" placeholder="Ej: +51 987654321" required />
+              </div>
+              <div class="form-field">
+                <label for="prof-region">Región</label>
+                <select id="prof-region" class="input-field">
+                  <option value="Sudamérica">Sudamérica</option>
+                  <option value="EE.UU.">EE.UU.</option>
+                  <option value="Norteamérica">Norteamérica</option>
+                  <option value="Brasil">Brasil</option>
+                  <option value="Europa">Europa</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="prof-country">País</label>
+                <input type="text" id="prof-country" class="input-field" placeholder="Ej: Perú" value="Perú" />
+              </div>
+              <div class="form-field profile-actions-cell">
+                <button type="submit" class="btn-primary w-full">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span>Guardar y Vincular UID</span>
+                </button>
+              </div>
+            </form>
+            <div id="profile-linked-banner" class="profile-linked-bar view-hidden"></div>
+          </div>
+
+          <!-- Estadísticas Personales del Jugador -->
+          <div id="player-stats-grid" class="stats-kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Torneos Jugados</span>
+              <strong id="pstat-played" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-gold">
+              <span class="kpi-label">Torneos Ganados (Top 1)</span>
+              <strong id="pstat-won" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Kills Totales</span>
+              <strong id="pstat-kills" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-gold">
+              <span class="kpi-label">Booyahs</span>
+              <strong id="pstat-booyahs" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-neon">
+              <span class="kpi-label">Puntos Acumulados</span>
+              <strong id="pstat-points" class="kpi-value">0</strong>
+            </div>
+          </div>
+
+          <!-- Mis Torneos Activos & Bóveda de Sala -->
+          <div class="subsection-block">
+            <h3 class="subsection-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Torneos Activos y Bóveda de Sala (ID / Contraseña)</span>
+            </h3>
+            <div id="my-active-registrations" class="my-registrations-list"></div>
+          </div>
+
+          <!-- Historial de Torneos Finalizados -->
+          <div class="subsection-block">
+            <h3 class="subsection-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              <span>Historial de Torneos Finalizados</span>
+            </h3>
+            <div id="my-history-registrations" class="my-registrations-list"></div>
+          </div>
+        </div>
+
+        <!-- 3. PESTAÑA: RANKING GENERAL (LIGA GOXCUP) -->
+        <div id="public-tab-ranking" class="public-tab-pane view-hidden">
+          <div class="section-head section-head-split">
+            <div>
+              <h2 class="section-title">RANKING GENERAL — LIGA <span class="text-neon">GOXCUP</span></h2>
+              <p class="section-subtitle">Clasificación acumulada de la temporada basada en puntos oficiales, campeonatos (Top 1), Booyahs y Kills.</p>
+            </div>
+            <div class="ranking-mode-switch">
+              <button type="button" class="filter-pill active" data-ranking-view="players">Jugadores (UID)</button>
+              <button type="button" class="filter-pill" data-ranking-view="teams">Equipos / Clanes</button>
+            </div>
+          </div>
+
+          <!-- Podio Top 3 Global -->
+          <div id="global-ranking-podium" class="podium-grid"></div>
+
+          <!-- Tabla Global -->
+          <div class="card-panel table-card">
+            <div class="table-responsive">
+              <table class="esports-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th id="ranking-col-entity">Jugador / UID</th>
+                    <th>Torneos</th>
+                    <th>Top 1</th>
+                    <th>Booyahs</th>
+                    <th>Kills</th>
+                    <th>Pts Totales</th>
+                  </tr>
+                </thead>
+                <tbody id="global-ranking-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =========================================================
+           VISTA LOGIN ADMIN CON FIREBASE AUTH (#admin-login-view)
+      ========================================================== -->
+      <section id="admin-login-view" class="view-hidden">
+        <div class="auth-card card-panel">
+          <div class="auth-header">
+            <img
+              src="goxcup_logoo.jpeg"
+              alt="GOXCUP Admin"
+              class="auth-logo"
+              onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src='assets/goxcup_logoo.jpeg';}"
+            />
+            <span class="badge badge-neon">ACCESO RESTRINGIDO • FIREBASE AUTH</span>
+            <h2 class="auth-title">PANEL ADMIN GOXCUP</h2>
+            <p class="auth-subtitle">Inicia sesión con tu cuenta oficial de administrador en Firebase Authentication.</p>
+          </div>
+
+          <form id="admin-login-form" class="auth-form">
+            <div class="form-field">
+              <label for="admin-email">Correo Electrónico</label>
+              <input type="email" id="admin-email" class="input-field" placeholder="admin@goxcup.com" autocomplete="email" required />
+            </div>
+            <div class="form-field">
+              <label for="admin-password">Contraseña</label>
+              <input type="password" id="admin-password" class="input-field" placeholder="••••••••••••" autocomplete="current-password" required />
+            </div>
+            <div id="admin-login-error" class="alert-box alert-red view-hidden"></div>
+            <button type="submit" id="admin-login-submit" class="btn-primary w-full">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Autenticar Administrador</span>
+            </button>
+          </form>
+
+          <div class="auth-footer-actions">
+            <button type="button" id="admin-reset-pass-btn" class="btn-ghost-sm">¿Olvidaste tu contraseña?</button>
+            <button type="button" id="admin-back-public-btn" class="btn-ghost-sm">← Volver a Torneos</button>
+          </div>
         </div>
       </section>
 
-      <!-- ================= VISTA PANEL ADMIN DASHBOARD ================= -->
+      <!-- =========================================================
+           PANEL DE ADMINISTRACIÓN (#admin-dashboard-view)
+      ========================================================== -->
       <section id="admin-dashboard-view" class="view-hidden">
         <!-- Barra Superior Admin -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <h2 style="font-size: 1.8rem; font-weight: 900;">Panel de Control</h2>
-              <span style="background: rgba(255, 30, 39, 0.15); color: var(--accent-red); font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; border: 1px solid rgba(255, 30, 39, 0.3); display: inline-flex; align-items: center; gap: 5px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-                MODO ADMIN
-              </span>
-            </div>
-            <p style="color: var(--text-muted); font-size: 0.88rem;">
-              Gestiona novedades vigentes, programa lanzamientos y modera comentarios en vivo.
-            </p>
+        <div class="admin-topbar card-panel">
+          <div class="admin-topbar-info">
+            <span class="badge badge-neon">MODO ORGANIZADOR</span>
+            <h2 class="admin-heading">CENTRO DE COMANDO GOXCUP</h2>
+            <span id="admin-user-email" class="admin-email-pill font-mono"></span>
           </div>
-
-          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <button id="toggle-new-announcement-form-btn" class="btn-primary" style="padding: 10px 20px; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px;">
-              <span class="vector-icon-wrap vector-hover-spin">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
-              </span>
-              <span>Nueva Novedad</span>
+          <div class="admin-topbar-actions">
+            <button type="button" id="admin-go-public-btn" class="btn-outline">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Vista Jugador</span>
             </button>
-            <button id="toggle-banner-form-btn" class="btn-outline" style="padding: 10px 18px; font-size: 0.88rem; border-color: #eab308; color: #facc15; display: inline-flex; align-items: center; gap: 8px;">
-              <span class="vector-icon-wrap">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-              </span>
-              <span>Configurar Banner</span>
-            </button>
-
-            <button id="reset-metrics-btn" class="btn-outline" style="padding: 10px 14px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 7px;" title="Reiniciar contadores">
-              <span class="vector-icon-wrap vector-hover-spin">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              </span>
-              <span>Poner Métricas a Cero</span>
-            </button>
-
-            <button id="pwa-install-admin-btn" class="btn-outline pwa-install-btn" style="padding: 10px 14px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 7px;" title="Descargar e Instalar App">
-              <span class="vector-icon-wrap anim-bounce" style="color: var(--accent-red);">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </span>
-              <span>Instalar App</span>
-            </button>
-
-            <a href="#/" class="btn-outline" style="padding: 10px 14px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 7px;">
-              <span class="vector-icon-wrap vector-hover-bounce">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-              </span>
-              <span>Ver Sitio Web</span>
-            </a>
-
-            <button id="admin-logout-btn" class="btn-outline" style="padding: 10px 16px; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.3); display: inline-flex; align-items: center; gap: 7px;">
-              <span class="vector-icon-wrap vector-hover-slide">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-              </span>
-              <span>Salir</span>
+            <button type="button" id="admin-logout-btn" class="btn-danger-outline">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              <span>Cerrar Sesión</span>
             </button>
           </div>
         </div>
 
-        <!-- 5 Tarjetas de Métricas -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 28px;">
-          <div class="card" style="display: flex; align-items: center; gap: 16px;">
-            <div style="padding: 12px; border-radius: 12px; background: rgba(168, 85, 247, 0.1); color: #a855f7; display: flex; align-items: center; justify-content: center;">
-              <span class="vector-icon-wrap anim-spin-slow">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-              </span>
+        <!-- Pestañas Admin -->
+        <div class="admin-tabs-bar" role="tablist">
+          <button type="button" class="admin-tab-btn active" data-admin-tab="overview">1. Resumen</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="tournaments">2. Torneos &amp; Salas</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="registrations">
+            <span>3. Inscripciones &amp; OCR</span>
+            <span id="admin-pending-badge" class="tab-alert-count view-hidden">0</span>
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="scores">4. Puntajes IA &amp; Flyer</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="settings">5. Configuración</button>
+        </div>
+
+        <!-- ADMIN TAB 1: RESUMEN Y MÉTRICAS -->
+        <div id="admin-pane-overview" class="admin-tab-pane">
+          <div class="stats-kpi-grid">
+            <div class="kpi-card kpi-neon">
+              <span class="kpi-label">Torneos Activos</span>
+              <strong id="akpi-active-tournaments" class="kpi-value">0</strong>
             </div>
-            <div>
-              <div id="stat-global-views" style="font-size: 1.6rem; font-weight: 900;">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Vistas Web Generales</div>
+            <div class="kpi-card">
+              <span class="kpi-label">Inscripciones Confirmadas</span>
+              <strong id="akpi-confirmed-regs" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-warning" id="akpi-pending-card" style="cursor:pointer;" title="Ir a cola OCR">
+              <span class="kpi-label">Pagos Pendientes OCR</span>
+              <strong id="akpi-pending-regs" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-gold">
+              <span class="kpi-label">Recaudación Confirmada</span>
+              <strong id="akpi-revenue" class="kpi-value">S/ 0.00</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Jugadores Registrados</span>
+              <strong id="akpi-players-count" class="kpi-value">0</strong>
             </div>
           </div>
 
-          <div class="card" style="display: flex; align-items: center; gap: 16px;">
-            <div style="padding: 12px; border-radius: 12px; background: rgba(255, 30, 39, 0.1); color: var(--accent-red); display: flex; align-items: center; justify-content: center;">
-              <span class="vector-icon-wrap anim-pulse">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              </span>
+          <div class="admin-overview-columns">
+            <div class="card-panel">
+              <div class="panel-head-inline">
+                <h3>Cola Rápida de Pagos Pendientes (Semáforo Amarillo)</h3>
+                <button type="button" class="btn-ghost-sm" data-goto-admin-tab="registrations">Ver todos →</button>
+              </div>
+              <div id="admin-overview-pending-list" class="compact-list"></div>
             </div>
-            <div>
-              <div id="stat-announcement-views" style="font-size: 1.6rem; font-weight: 900;">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Lecturas de Novedades</div>
-            </div>
-          </div>
 
-          <div class="card" style="display: flex; align-items: center; gap: 16px;">
-            <div style="padding: 12px; border-radius: 12px; background: rgba(22, 201, 70, 0.1); color: var(--accent-green); display: flex; align-items: center; justify-content: center;">
-              <span class="vector-icon-wrap anim-tap">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/></svg>
-              </span>
-            </div>
-            <div>
-              <div id="stat-total-clicks" style="font-size: 1.6rem; font-weight: 900;">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Clics en Enlaces (CTA)</div>
-            </div>
-          </div>
-
-          <div class="card" style="display: flex; align-items: center; gap: 16px;">
-            <div style="padding: 12px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; display: flex; align-items: center; justify-content: center;">
-              <span class="vector-icon-wrap anim-float">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-              </span>
-            </div>
-            <div>
-              <div id="stat-ctr" style="font-size: 1.6rem; font-weight: 900;">0%</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Tasa de Conversión (CTR)</div>
-            </div>
-          </div>
-
-          <div class="card" style="display: flex; align-items: center; gap: 16px;">
-            <div style="padding: 12px; border-radius: 12px; background: rgba(234, 179, 8, 0.1); color: #eab308; display: flex; align-items: center; justify-content: center;">
-              <span class="vector-icon-wrap anim-bounce">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-            </div>
-            <div>
-              <div id="stat-total-comments" style="font-size: 1.6rem; font-weight: 900;">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Comentarios de Clientes</div>
+            <div class="card-panel">
+              <div class="panel-head-inline">
+                <h3>Estado de Bóvedas de Sala</h3>
+                <button type="button" class="btn-ghost-sm" data-goto-admin-tab="tournaments">Gestionar →</button>
+              </div>
+              <div id="admin-overview-vault-list" class="compact-list"></div>
             </div>
           </div>
         </div>
 
-        <!-- NUEVO: Formulario Configurar Banner Promocional (468x60) -->
-        <div id="admin-banner-form-card" class="card mb-4 view-hidden" style="border: 1.5px solid #eab308;">
-          <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 16px; color: #facc15; display: flex; align-items: center; gap: 8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-            <span>Configurar Banner Superior (468 x 60 px)</span>
-          </h3>
-
-          <form id="admin-banner-form">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
-              <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">URL de la Imagen del Banner (468x60 px)</label>
-                <input id="banner-image-url" type="url" required placeholder="https://..." class="input-field" />
-
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Enlace de Destino (Al dar clic en "Ver más aquí")</label>
-                <input id="banner-link-url" type="url" required placeholder="https://hedampro.com/..." class="input-field" />
+        <!-- ADMIN TAB 2: GESTIÓN DE TORNEOS (CRUD + BÓVEDA DE SALA + FINALIZAR) -->
+        <div id="admin-pane-tournaments" class="admin-tab-pane view-hidden">
+          <div class="admin-split-layout">
+            <!-- Formulario Crear / Editar Torneo -->
+            <div class="card-panel">
+              <div class="panel-head-inline">
+                <h3 id="tournament-form-title">Crear Nuevo Torneo</h3>
+                <button type="button" id="tournament-form-reset-btn" class="btn-ghost-sm">Limpiar formulario</button>
               </div>
 
-              <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Texto del Botón Amarillo</label>
-                <input id="banner-btn-text" type="text" placeholder="VER MÁS AQUÍ" value="VER MÁS AQUÍ" class="input-field" />
+              <form id="admin-tournament-form" class="stack-form">
+                <input type="hidden" id="tf-id" value="" />
 
-                <div style="background: rgba(234, 179, 8, 0.1); border: 1.5px dashed #eab308; padding: 12px 14px; border-radius: 12px; margin-top: 8px; display: flex; align-items: center; gap: 10px;">
-                  <input id="banner-is-active" type="checkbox" checked style="width: 18px; height: 18px; accent-color: #eab308; cursor: pointer;" />
-                  <label for="banner-is-active" style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); cursor: pointer;">
-                    👁️ Mostrar este banner públicamente en la web
+                <div class="form-field">
+                  <label for="tf-title">Título Oficial del Torneo *</label>
+                  <input type="text" id="tf-title" class="input-field" placeholder="Ej: COPA GOXCUP PRO SERIES #12" required />
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="tf-mode">Modalidad *</label>
+                    <select id="tf-mode" class="input-field" required>
+                      <option value="Escuadra">Escuadra (4 + 1 suplente)</option>
+                      <option value="Dúo">Dúo (2 jugadores)</option>
+                      <option value="Solo">Solo (Individual)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="tf-region">Región *</label>
+                    <select id="tf-region" class="input-field" required>
+                      <option value="Sudamérica">Sudamérica</option>
+                      <option value="EE.UU.">EE.UU.</option>
+                      <option value="Norteamérica">Norteamérica</option>
+                      <option value="Brasil">Brasil</option>
+                      <option value="Europa">Europa</option>
+                      <option value="Global">Global</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="form-field">
+                    <label for="tf-max-slots">Cupos Máximos *</label>
+                    <input type="number" id="tf-max-slots" class="input-field font-mono" min="2" max="500" value="12" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="tf-entry-fee">Costo (0 = Gratis) *</label>
+                    <input type="number" id="tf-entry-fee" class="input-field font-mono" min="0" step="0.50" value="0" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="tf-currency">Moneda</label>
+                    <select id="tf-currency" class="input-field">
+                      <option value="S/">S/ (PEN)</option>
+                      <option value="USD">USD ($)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="tf-start-at">Fecha y Hora de Inicio *</label>
+                    <input type="datetime-local" id="tf-start-at" class="input-field font-mono" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="tf-status">Estado</label>
+                    <select id="tf-status" class="input-field">
+                      <option value="abierto">Abierto</option>
+                      <option value="lleno">Lleno</option>
+                      <option value="en_curso">En Curso</option>
+                      <option value="finalizado">Finalizado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="tf-banner-url">URL del Banner (Opcional)</label>
+                  <input type="url" id="tf-banner-url" class="input-field" placeholder="https://.../banner-torneo.jpg" />
+                </div>
+
+                <div class="form-field">
+                  <label for="tf-prize-pool">Premio Total Destacado *</label>
+                  <input type="text" id="tf-prize-pool" class="input-field" placeholder="Ej: S/ 300.00 + MVP Bonus" required />
+                </div>
+
+                <!-- Desglose de Premios Dinámico -->
+                <div class="form-field">
+                  <div class="label-row-between">
+                    <label>Desglose de Premios por Puesto</label>
+                    <button type="button" id="tf-add-prize-btn" class="btn-ghost-sm">+ Añadir Puesto</button>
+                  </div>
+                  <div id="tf-prizes-list" class="dynamic-rows-box"></div>
+                </div>
+
+                <!-- Sistema de Puntuación Configurable con Preset Oficial Free Fire -->
+                <div class="form-field scoring-config-box">
+                  <div class="label-row-between">
+                    <label>Sistema de Puntuación</label>
+                    <button type="button" id="tf-preset-ff-btn" class="btn-ghost-sm text-neon">Cargar Preset Oficial Free Fire</button>
+                  </div>
+                  <div class="scoring-kill-row">
+                    <span>Puntos por cada Kill:</span>
+                    <input type="number" id="tf-kill-points" class="input-field input-sm font-mono" value="1" min="0" max="20" />
+                  </div>
+                  <div id="tf-placement-grid" class="placement-points-grid"></div>
+                </div>
+
+                <!-- Reglas del Torneo -->
+                <div class="form-field">
+                  <div class="label-row-between">
+                    <label for="tf-rules">Reglas Oficiales (1 regla por línea)</label>
+                    <button type="button" id="tf-preset-rules-btn" class="btn-ghost-sm">Cargar Reglas Base</button>
+                  </div>
+                  <textarea id="tf-rules" class="input-field" rows="5" placeholder="Escribe cada regla en una línea..."></textarea>
+                </div>
+
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="tf-pinned" />
+                  <span>Fijar este torneo en la parte superior del inicio</span>
+                </label>
+
+                <button type="submit" id="tf-submit-btn" class="btn-primary w-full">
+                  <span>Guardar y Publicar Torneo</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Lista de Torneos + Control Rápido de Sala y Finalización -->
+            <div class="admin-tournaments-list-col">
+              <div class="card-panel">
+                <div class="panel-head-inline">
+                  <h3>Torneos Creados &amp; Control de Sala</h3>
+                  <span id="admin-tournaments-count" class="badge">0 torneos</span>
+                </div>
+                <div id="admin-tournaments-list" class="admin-tournaments-cards"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 3: INSCRIPCIONES Y COLA OCR -->
+        <div id="admin-pane-registrations" class="admin-tab-pane view-hidden">
+          <div class="card-panel">
+            <div class="admin-reg-toolbar">
+              <div class="filter-select-group">
+                <label for="areg-tournament-filter">Filtrar por Torneo</label>
+                <select id="areg-tournament-filter" class="select-clean">
+                  <option value="todos">Todos los Torneos</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="areg-status-filter">Estado / Semáforo OCR</label>
+                <select id="areg-status-filter" class="select-clean">
+                  <option value="todos">Todos</option>
+                  <option value="pendiente_revision">Pendientes Amarillo (Revisión OCR)</option>
+                  <option value="confirmado">Confirmados (OCR Verde / Admin / Gratis)</option>
+                  <option value="rechazado">Rechazados</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="areg-search">Buscar Equipo / Nick / UID / Operación</label>
+                <input type="search" id="areg-search" class="input-field" placeholder="Buscar..." />
+              </div>
+
+              <div class="admin-reg-actions-end">
+                <button type="button" id="admin-add-manual-team-btn" class="btn-primary">
+                  + Agregar Equipo Manual
+                </button>
+              </div>
+            </div>
+
+            <div id="admin-registrations-list" class="admin-registrations-grid"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 4: PUNTAJES EN VIVO + LECTURA IA/OCR DE PARTIDA + FLYER PNG -->
+        <div id="admin-pane-scores" class="admin-tab-pane view-hidden">
+          <div class="card-panel">
+            <div class="scores-top-controls">
+              <div class="filter-select-group">
+                <label for="score-tournament-select">Seleccionar Torneo</label>
+                <select id="score-tournament-select" class="select-clean"></select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="score-round-select">Seleccionar o Crear Ronda</label>
+                <select id="score-round-select" class="select-clean">
+                  <option value="__new__">+ Crear Nueva Ronda</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="score-round-name">Nombre de Ronda / Mapa</label>
+                <input type="text" id="score-round-name" class="input-field" placeholder="Mapa 1 - Bermuda" value="Mapa 1 - Bermuda" />
+              </div>
+
+              <div class="scores-flyer-actions">
+                <button type="button" id="generate-flyer-btn" class="btn-gold">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span>Generar Flyer PNG (1080x1350)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Zona de Subida de Capturas de Tabla Final de Partida -->
+            <div class="ai-vision-box">
+              <div class="ai-vision-info">
+                <div class="ai-vision-badge-row">
+                  <span class="badge badge-neon">LECTOR INTELIGENTE DE PARTIDAS</span>
+                  <span id="ai-vision-mode-indicator" class="badge">Modo Local Tesseract.js</span>
+                </div>
+                <h4>Lectura Automática por Fotos de Tabla Final</h4>
+                <p>Sube 1 o varias capturas de pantalla de los resultados de la sala. El motor cruzará los Nicks inscritos del torneo para extraer <strong>Posición</strong> y <strong>Kills</strong> automáticamente.</p>
+              </div>
+              <div class="ai-vision-upload">
+                <label for="match-screenshots-input" class="upload-drop-btn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Subir Capturas de Partida</span>
+                </label>
+                <input type="file" id="match-screenshots-input" accept="image/*" multiple class="sr-only" />
+              </div>
+            </div>
+
+            <div id="match-ocr-progress-wrap" class="progress-wrap view-hidden">
+              <div class="progress-meta">
+                <span id="match-ocr-status-text">Analizando capturas de partida...</span>
+                <span id="match-ocr-pct" class="font-mono">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="match-ocr-bar" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div id="match-thumbs-preview" class="thumbs-strip view-hidden"></div>
+
+            <!-- Tabla Editable de Verificación Rápida de Ronda -->
+            <div class="table-responsive" style="margin-top: 16px;">
+              <table class="esports-table editable-scores-table">
+                <thead>
+                  <tr>
+                    <th>Equipo / Jugador</th>
+                    <th>Nicks Inscritos</th>
+                    <th>Posición (#)</th>
+                    <th>Kills</th>
+                    <th>Booyah</th>
+                    <th>Pts Pos.</th>
+                    <th>Pts Kills</th>
+                    <th>Total Ronda</th>
+                  </tr>
+                </thead>
+                <tbody id="score-editable-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="scores-footer-bar">
+              <button type="button" id="delete-round-btn" class="btn-danger-outline view-hidden">Eliminar esta Ronda</button>
+              <button type="button" id="save-publish-round-btn" class="btn-primary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Guardar y Publicar Ronda en Vivo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 5: CONFIGURACIÓN GLOBAL + SECRETOS IA + PUSH -->
+        <div id="admin-pane-settings" class="admin-tab-pane view-hidden">
+          <div class="admin-split-layout">
+            <!-- Métodos de Pago, WhatsApp y Banner -->
+            <div class="card-panel">
+              <h3>Configuración Pública y Métodos de Pago (OCR)</h3>
+              <p class="muted-note">Estos métodos alimentan la pasarela de inscripción y el doble candado de titular/celular del motor OCR.</p>
+
+              <form id="admin-global-settings-form" class="stack-form">
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="cfg-default-currency">Moneda por Defecto</label>
+                    <select id="cfg-default-currency" class="input-field">
+                      <option value="S/">S/ (Soles Peruanos)</option>
+                      <option value="USD">USD (Dólares)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="cfg-wa-label">Texto del Botón WhatsApp</label>
+                    <input type="text" id="cfg-wa-label" class="input-field" placeholder="ÚNETE AL GRUPO OFICIAL DE WHATSAPP" />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="cfg-wa-url">Enlace del Grupo Oficial de WhatsApp</label>
+                  <input type="url" id="cfg-wa-url" class="input-field" placeholder="https://chat.whatsapp.com/..." />
+                </div>
+
+                <!-- Banner Promocional -->
+                <div class="subcard-box">
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="cfg-promo-active" />
+                    <span>Activar Banner Promocional Superior en Inicio</span>
                   </label>
-                </div>
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
-              <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #facc15, #ca8a04); color: #090a0f; box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);">
-                <span>Guardar y Publicar Banner</span>
-              </button>
-              <button type="button" id="banner-form-cancel-btn" class="btn-outline">
-                <span>Cerrar</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- ================= FASE 2: PANEL DE CONTROL CHAT GLOBAL ================= -->
-        <div class="card mb-4" style="border: 1.5px solid #a855f7; box-shadow: 0 4px 20px rgba(168, 85, 247, 0.15);">
-          <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 16px; color: #c084fc; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <span>Control Maestro: Chat Global</span>
-            </div>
-            <span id="admin-chat-status-badge" style="background: rgba(255,255,255,0.1); color: var(--text-muted); font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 900; letter-spacing: 0.5px;">APAGADO</span>
-          </h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
-             <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Estado del Evento</label>
-                <button id="admin-toggle-chat-btn" class="btn-primary" style="width: 100%; background: linear-gradient(135deg, #a855f7, #7e22ce); box-shadow: 0 4px 15px rgba(168,85,247,0.4);">
-                  Encender Chat Global
-                </button>
-             </div>
-             <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Espectadores (Fakes + Reales)</label>
-                <input id="admin-fake-viewers" type="number" value="1248" class="input-field" style="margin-bottom: 0; border-color: #a855f7;" />
-             </div>
-             <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Notificación Masiva</label>
-                <button id="admin-notify-chat-btn" class="btn-outline" style="width: 100%; border-color: #a855f7; color: #d8b4fe;">
-                  Enviar Alerta Push
-                </button>
-             </div>
-            <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Moderación</label>
-                <button type="button" onclick="window.hedamApp.openGlobalChat()" class="btn-outline" style="width: 100%; border-color: #a855f7; color: white; background: rgba(168,85,247,0.2);">
-                  Abrir Chat Aquí
-                </button>
-             </div>
-          </div>
-          </div>
-        
-        <!-- Formulario Crear Novedad -->
-        <div id="admin-create-form-card" class="card mb-4 view-hidden" style="border: 1px solid var(--accent-red);">
-          <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span class="vector-icon-wrap anim-sparkle" style="color: var(--accent-red);">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
-            </span>
-            <span>Redactar y Publicar Novedad Oficial</span>
-          </h3>
-          <form id="admin-create-announcement-form">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-              <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Título del Anuncio</label>
-                <input id="form-title" type="text" required placeholder="ej. PUBLIQUEN DE LA SIGUIENTE MANERA:" class="input-field" />
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
-                  <label style="font-weight: 700; font-size: 0.85rem;">Cuerpo del Mensaje (Íconos Interactivos Animados)</label>
-                  <span style="font-size: 0.74rem; color: var(--accent-red); font-weight: 700;">Haz clic para insertar:</span>
-                </div>
-
-                <!-- Botones de ayuda para insertar íconos animados fácilmente -->
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
-                  <button type="button" class="btn-tag-helper" onclick="window.hedamApp.insertHelperTag('✅ ')" title="Insertar punto con Checkmark verde interactivo">
-                    <span>+ ✅ Checkmark Animado</span>
-                  </button>
-                  <button type="button" class="btn-tag-helper" onclick="window.hedamApp.insertHelperTag('⚠️ ')" title="Insertar tarjeta de advertencia pulsante">
-                    <span>+ ⚠️ Alerta Animada</span>
-                  </button>
-                  <button type="button" class="btn-tag-helper" onclick="window.hedamApp.insertHelperTag('hedampro.com')" title="Insertar enlace web destacado">
-                    <span>+ 🔗 hedampro.com</span>
-                  </button>
-                </div>
-
-                <textarea id="form-content" rows="6" required placeholder="✅ Primer punto clave&#10;✅ Segundo punto con hedampro.com&#10;&#10;⚠️ Nota importante o advertencia..." class="input-field" style="margin-bottom: 8px;"></textarea>
-
-                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4;">
-                  💡 <strong>Tip:</strong> Inicia cualquier línea con <code>✅</code> (o <code>-</code>) para que tenga el check verde interactivo que se mueve al pasar el mouse. Inicia con <code>⚠️</code> para una alerta dorada pulsante.
-                </p>
-
-                <!-- Vista Previa en Vivo -->
-                <div style="margin-bottom: 15px; background: #ffffff; color: #0e1118; border-radius: 12px; padding: 14px 16px; border: 1.5px solid #e2e8f0;">
-                  <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--accent-red); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                    <span class="vector-icon-wrap anim-sparkle">✨</span>
-                    <span>Vista Previa Interactiva (Pasa el mouse sobre los íconos):</span>
+                  <div class="form-field">
+                    <label for="cfg-promo-img">URL de Imagen del Banner</label>
+                    <input type="url" id="cfg-promo-img" class="input-field" placeholder="https://.../promo.jpg" />
                   </div>
-                  <div id="form-live-preview" style="font-size: 0.9rem; min-height: 28px;">
-                    <span style="color: #94a3b8; font-size: 0.82rem; font-style: italic;">Escribe en el campo superior para probar los íconos animados en tiempo real...</span>
+                  <div class="form-grid-2">
+                    <div class="form-field">
+                      <label for="cfg-promo-link">Enlace Destino (Opcional)</label>
+                      <input type="url" id="cfg-promo-link" class="input-field" placeholder="https://..." />
+                    </div>
+                    <div class="form-field">
+                      <label for="cfg-promo-btn">Texto Botón (Opcional)</label>
+                      <input type="text" id="cfg-promo-btn" class="input-field" placeholder="Ver más" />
+                    </div>
                   </div>
                 </div>
 
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Imagen o Banner URL (Opcional)</label>
-                <input id="form-image" type="url" placeholder="https://..." class="input-field" />
+                <!-- Métodos de Pago Dinámicos -->
+                <div class="form-field">
+                  <div class="label-row-between">
+                    <label>Métodos de Pago Oficiales</label>
+                    <button type="button" id="cfg-add-pm-btn" class="btn-ghost-sm text-neon">+ Añadir Método de Pago</button>
+                  </div>
+                  <div id="cfg-payment-methods-list" class="pm-admin-list"></div>
+                </div>
+
+                <button type="submit" class="btn-primary w-full">Guardar Configuración Global</button>
+              </form>
+            </div>
+
+            <!-- Columna Derecha: Secretos Visión IA (settings/admin_secrets) + Push FCM -->
+            <div class="stack-col">
+              <div class="card-panel">
+                <div class="panel-head-inline">
+                  <h3>Visión IA para Capturas de Partidas</h3>
+                  <span class="badge badge-neon">settings/admin_secrets</span>
+                </div>
+                <p class="muted-note">Por seguridad, la API Key se guarda en el documento privado <code>settings/admin_secrets</code> y nunca se expone en la configuración pública.</p>
+
+                <form id="admin-secrets-form" class="stack-form">
+                  <div class="form-field">
+                    <label for="sec-provider">Proveedor de Visión IA</label>
+                    <select id="sec-provider" class="input-field">
+                      <option value="gemini">Google Gemini API (gemini-2.5-flash)</option>
+                      <option value="custom">Endpoint Propio Personalizado (POST JSON)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="sec-api-key">API Key (Gemini o Bearer Token)</label>
+                    <input type="password" id="sec-api-key" class="input-field font-mono" placeholder="AIzaSy..." autocomplete="off" />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="sec-endpoint-url">Endpoint URL Personalizado (Solo si usas Endpoint Propio)</label>
+                    <input type="url" id="sec-endpoint-url" class="input-field font-mono" placeholder="https://mi-api.com/analizar-partida" />
+                  </div>
+
+                  <button type="submit" class="btn-primary w-full">Guardar Credenciales Privadas IA</button>
+                </form>
               </div>
 
-              <div>
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Texto del Botón Principal (CTA)</label>
-                <input id="form-cta-text" type="text" placeholder="ej. VER HEDAMPRO.COM" class="input-field" />
-
-                <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Enlace URL de Destino</label>
-                <input id="form-cta-url" type="url" placeholder="https://hedampro.com" class="input-field" />
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                  <div>
-                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Fecha de Publicación</label>
-                    <input id="form-published-at" type="datetime-local" required class="input-field" />
-                  </div>
-                  <div>
-                    <label style="display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px;">Caducidad (Fin Pop-up)</label>
-                    <input id="form-expires-at" type="datetime-local" class="input-field" />
-                  </div>
+              <!-- Envío de Notificaciones Push FCM (Render Backend) -->
+              <div class="card-panel">
+                <div class="panel-head-inline">
+                  <h3>Notificación Push Global (FCM)</h3>
+                  <span class="badge">Render Backend</span>
                 </div>
+                <p class="muted-note">Envía un aviso instantáneo a todos los jugadores suscritos en la PWA de GOXCUP.</p>
 
-                <!-- Checkbox Fijar Novedad -->
-                <div style="background: rgba(255, 30, 39, 0.08); border: 1.5px dashed var(--accent-red); padding: 12px 14px; border-radius: 12px; margin-top: 8px; display: flex; align-items: center; gap: 10px;">
-                  <input id="form-is-pinned" type="checkbox" style="width: 18px; height: 18px; accent-color: var(--accent-red); cursor: pointer;" />
-                  <label for="form-is-pinned" style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                    <span>📌 Fijar este anuncio de primera en la fila (Prioridad / Destacado)</span>
-                  </label>
-                </div>
+                <form id="admin-push-form" class="stack-form">
+                  <div class="form-field">
+                    <label for="push-title">Título de la Notificación *</label>
+                    <input type="text" id="push-title" class="input-field" placeholder="🔥 ¡NUEVO TORNEO ABIERTO EN GOXCUP!" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="push-body">Mensaje *</label>
+                    <textarea id="push-body" class="input-field" rows="3" maxlength="160" placeholder="Cupos limitados e inscripción automática activa. ¡Inscribe a tu escuadra ahora!" required></textarea>
+                  </div>
+                  <button type="submit" id="push-submit-btn" class="btn-outline w-full">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    <span>Enviar Push a Todos los Dispositivos</span>
+                  </button>
+                </form>
               </div>
             </div>
-
-            <div style="display: flex; gap: 12px; margin-top: 16px;">
-              <button type="submit" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
-                <span class="vector-icon-wrap vector-hover-bounce">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                </span>
-                <span>Publicar Anuncio</span>
-              </button>
-              <button type="button" id="form-cancel-btn" class="btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                <span>Cancelar</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Tabla de Novedades -->
-        <div class="card">
-          <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 20px;">
-            Gestión de Publicaciones y Moderación
-          </h3>
-
-          <div style="overflow-x: auto;">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>TÍTULO DE LA NOVEDAD</th>
-                  <th>ESTADO</th>
-                  <th>FIJADO</th>
-                  <th>VISTAS ÚNICAS</th>
-                  <th>CLICS CTA</th>
-                  <th>COMUNIDAD</th>
-                  <th>ACCIONES</th>
-                </tr>
-              </thead>
-              <tbody id="admin-table-body">
-                <!-- Filas inyectadas por JS -->
-              </tbody>
-            </table>
           </div>
-        </div>
-
-        <!-- Panel de Moderación de Chat -->
-        <div id="admin-chat-moderation-drawer" class="card mt-4 view-hidden" style="border: 1px solid var(--accent-red);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h4 style="font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-              <span class="vector-icon-wrap anim-bounce" style="color: var(--accent-red);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <span>Hilo de Comentarios (<span id="moderation-announcement-title"></span>)</span>
-            </h4>
-            <button id="close-moderation-btn" class="btn-outline" style="padding: 4px 12px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-              <span>Cerrar Hilo</span>
-            </button>
-          </div>
-
-          <div id="moderation-comments-list" style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-            <!-- Comentarios inyectados -->
-          </div>
-
-          <form id="admin-reply-form" style="display: flex; gap: 10px;">
-            <input id="admin-reply-input" type="text" required placeholder="Responder a la comunidad como Administrador Oficial..." class="input-field" style="margin: 0;" />
-            <button type="submit" class="btn-primary" style="padding: 0 20px; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px;">
-              <span class="vector-icon-wrap vector-hover-slide">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-              </span>
-              <span>Responder</span>
-            </button>
-          </form>
         </div>
 
       </section>
-
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-      <div class="footer-inner" style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
-        <span>© 2026 HEDAMPRO. Todos los derechos reservados. Plataforma oficial de anuncios y streaming.</span>
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img
+            src="goxcup_logoo.jpeg"
+            alt="GOXCUP"
+            class="footer-logo"
+            onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src='assets/goxcup_logoo.jpeg';}"
+          />
+          <span><strong>GOXCUP</strong> • Plataforma Competitiva de Torneos Free Fire</span>
+        </div>
+        <div class="footer-meta">
+          <span>Verificación Automática OCR &amp; Tabla en Tiempo Real</span>
+        </div>
       </div>
     </footer>
+
+    <!-- ================= BARRA INFERIOR FIJA EN MÓVIL ================= -->
+    <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+      <button type="button" class="mob-nav-btn active" data-public-tab="tournaments">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Torneos</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-public-tab="my-tournaments">
+        <div class="mob-icon-rel">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="mob-vault-dot" class="nav-live-dot view-hidden"></span>
+        </div>
+        <span>Mis Torneos</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-public-tab="ranking">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+        <span>Ranking</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- ================= MODAL INSTALACIÓN PWA & NOTIFICACIONES ================= -->
-  <div id="pwa-install-modal" class="modal-overlay view-hidden">
-    <div class="modal-card" style="max-width: 480px; padding: 28px; text-align: center;">
-      <div style="width: 60px; height: 60px; border-radius: 18px; background: rgba(255, 30, 39, 0.1); border: 1px solid rgba(255, 30, 39, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--accent-red);" class="anim-bounce">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </div>
-      <h3 style="font-size: 1.4rem; font-weight: 900; margin-bottom: 8px;">Instalar HEDAM Novedades</h3>
-      <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 20px;">
-        Descarga la aplicación en tu dispositivo para acceder al instante desde tu pantalla de inicio y recibir alertas de nuevas novedades.
-      </p>
+  <!-- =========================================================
+       MODALES DEL SISTEMA GOXCUP
+  ========================================================== -->
 
-      <div id="pwa-prompt-action-area" style="margin-bottom: 18px;">
-        <button id="pwa-trigger-install-btn" class="btn-primary" style="width: 100%; padding: 13px; font-size: 0.95rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
-          <span class="vector-icon-wrap anim-sparkle">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </span>
-          <span>Instalar Ahora en Este Dispositivo</span>
-        </button>
+  <!-- 1. MODAL DETALLE DEL TORNEO Y TABLA EN VIVO -->
+  <div id="tournament-detail-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-lg">
+      <div class="modal-header">
+        <div id="tdm-header-meta" class="modal-title-group"></div>
+        <button type="button" class="modal-close-btn" data-close-modal="tournament-detail-modal" aria-label="Cerrar">✕</button>
       </div>
 
-      <div style="text-align: left; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <strong style="color: var(--text-main);">📱 Si estás en iPhone (Safari):</strong>
-          <span>Toca el botón <strong>Compartir</strong> (icono de cuadrado con flecha arriba) y luego <strong>"Agregar a inicio"</strong>.</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <strong style="color: var(--text-main);">🤖 Si estás en Android / Chrome:</strong>
-          <span>Toca los 3 puntos del navegador y elige <strong>"Instalar aplicación"</strong> o presiona el botón rojo superior.</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <strong style="color: var(--text-main);">💻 En PC (Chrome / Edge):</strong>
-          <span>Haz clic en el icono de instalación que aparece al lado de la barra de direcciones.</span>
-        </div>
+      <div class="modal-subtabs" role="tablist">
+        <button type="button" class="subtab-btn active" data-tdm-tab="summary">Resumen y Premios</button>
+        <button type="button" class="subtab-btn" data-tdm-tab="rules">Reglas</button>
+        <button type="button" class="subtab-btn" data-tdm-tab="participants">Inscritos</button>
+        <button type="button" class="subtab-btn" data-tdm-tab="leaderboard">Tabla en Vivo</button>
       </div>
 
-      <button id="pwa-modal-close-btn" class="btn-outline" style="margin-top: 20px; width: 100%; justify-content: center; padding: 10px;">
-        Entendido / Cerrar
-      </button>
+      <div id="tdm-body" class="modal-body"></div>
+      <div id="tdm-footer" class="modal-footer"></div>
     </div>
   </div>
 
-  <!-- ================= 1. MODAL TUTORIAL NOTIFICACIONES (MUÑECA ROSADA HEDAMPRO) ================= -->
-  <div id="notif-tutorial-modal" class="modal-overlay view-hidden">
-    <div class="notif-tutorial-card" onclick="event.stopPropagation()">
-      <button id="notif-tutorial-close-btn" class="modal-close" title="Cerrar aviso">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-
-      <!-- Mascota Rosada HedamPro -->
-      <div class="notif-mascot-container anim-float">
-        <img src="assets/mascot-pink.png" alt="Mascota HedamPro Rosada" class="notif-mascot-img" />
-      </div>
-
-      <!-- Badge Superior -->
-      <div style="display: flex; justify-content: center; margin-bottom: 14px;">
-        <span class="badge-notif-pill">
-          <span class="vector-icon-wrap anim-shake" style="color: #ff1e27;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          </span>
-          <span>ACTIVAR NOTIFICACIONES OFICIALES</span>
-        </span>
-      </div>
-
-      <h3 class="notif-title">¡No te pierdas ninguna novedad!</h3>
-      <p class="notif-subtitle">
-        Entérate de las nuevas publicaciones, estrenos y avisos importantes de <strong>HedamPro</strong> al instante.
-      </p>
-
-      <!-- Flujo Estándar de Activación (Cuando no están bloqueadas) -->
-      <div id="notif-standard-flow">
-        <!-- Mini Tutorial Visual de 3 Pasos Elegantes -->
-        <div class="notif-steps-box">
-          <div class="notif-step-item">
-            <div class="notif-step-number">1</div>
-            <div class="notif-step-text">
-              Presiona el botón rojo <strong>"Activar Notificaciones"</strong> abajo.
-            </div>
-          </div>
-          <div class="notif-step-item">
-            <div class="notif-step-number">2</div>
-            <div class="notif-step-text">
-              En la ventanita de tu navegador, selecciona <strong style="color: #11a842;">"Permitir"</strong>.
-            </div>
-          </div>
-          <div class="notif-step-item">
-            <div class="notif-step-number">3</div>
-            <div class="notif-step-text">
-              ¡Y listo! Recibirás alertas exclusivas en tiempo real.
-            </div>
-          </div>
-        </div>
-
-        <!-- Botones de Acción -->
-        <div class="notif-actions">
-          <button id="notif-tutorial-activate-btn" class="btn-primary notif-btn-main">
-            <span class="vector-icon-wrap anim-shake">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            </span>
-            <span>Activar Notificaciones Ahora</span>
-          </button>
-
-          <button id="notif-tutorial-skip-btn" class="btn-outline notif-btn-secondary">
-            Quizás más tarde
-          </button>
-        </div>
-      </div>
-
-      <!-- Guía Explicativa cuando el Navegador las Tiene Bloqueadas (Permission Denied) -->
-      <div id="notif-blocked-guide" class="view-hidden">
-        <div style="background: rgba(255, 30, 39, 0.1); border: 1.5px solid var(--accent-red); border-radius: 18px; padding: 16px 18px; text-align: left; margin-bottom: 16px;">
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; color: var(--accent-red); margin-bottom: 6px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span>Notificaciones bloqueadas en este navegador</span>
-          </div>
-          <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px;">
-            Tu navegador tiene bloqueadas las notificaciones para <strong>nouveltyhedam.com</strong>. Para activarlas en 10 segundos:
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 9px; font-size: 0.83rem;">
-            <div style="display: flex; align-items: flex-start; gap: 8px;">
-              <span style="background: var(--accent-red); color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; flex-shrink: 0;">1</span>
-              <span>Mira arriba en tu barra de direcciones y toca el icono del <strong>candado</strong> o la <strong>campana tachada</strong> (🔕).</span>
-            </div>
-            <div style="display: flex; align-items: flex-start; gap: 8px;">
-              <span style="background: var(--accent-red); color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; flex-shrink: 0;">2</span>
-              <span>Cambia <strong>Notificaciones</strong> a <strong style="color: #11a842;">"Permitir"</strong> (o pulsa "Restablecer permisos").</span>
-            </div>
-            <div style="display: flex; align-items: flex-start; gap: 8px;">
-              <span style="background: var(--accent-red); color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; flex-shrink: 0;">3</span>
-              <span>Toca el botón rojo de abajo para recargar la web.</span>
-            </div>
-          </div>
-        </div>
-
-        <button onclick="location.reload()" class="btn-primary notif-btn-main" style="margin-bottom: 10px;">
-          <span>🔄 Ya las desbloqueé, Recargar Página</span>
-        </button>
-
-        <button id="notif-blocked-close-btn" class="btn-outline notif-btn-secondary">
-          Cerrar
-        </button>
-      </div>
-
-      <div style="margin-top: 14px; font-size: 0.74rem; color: var(--text-muted); text-align: center;">
-        🔒 Sin spam • 100% Gratuito • Puedes desactivarlas en cualquier momento
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= 2. MODAL CONFIRMACIÓN DE NOMBRE DE USUARIO (15 DÍAS) ================= -->
-  <div id="nickname-confirm-modal" class="modal-overlay view-hidden">
-    <div class="modal-card" style="max-width: 440px; padding: 28px 24px; text-align: center;" onclick="event.stopPropagation()">
-      <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 30, 39, 0.1); border: 1.5px solid rgba(255, 30, 39, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--accent-red);">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      </div>
-
-      <h3 style="font-size: 1.35rem; font-weight: 900; margin-bottom: 8px;">¿Configurar tu nombre de usuario?</h3>
-      <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 14px;">
-        ¿Deseas configurar tu nombre público como:
-      </p>
-
-      <div id="nickname-confirm-preview" style="font-size: 1.25rem; font-weight: 900; color: var(--accent-red); background: rgba(255, 30, 39, 0.08); border: 1.5px solid rgba(255, 30, 39, 0.25); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; word-break: break-all;">
-        Nombre
-      </div>
-
-      <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 12px 14px; text-align: left; font-size: 0.82rem; color: #d97706; margin-bottom: 22px; display: flex; align-items: flex-start; gap: 10px;">
-        <span style="flex-shrink: 0; font-size: 1rem;">⚠️</span>
-        <span><strong>Solo lo podrás cambiar cada 15 días.</strong> Este nombre se guardará en tu sesión y aparecerá automáticamente en todos los comentarios que hagas.</span>
-      </div>
-
-      <div style="display: flex; gap: 10px;">
-        <button id="nickname-confirm-save-btn" class="btn-primary" style="flex: 1; padding: 12px; font-size: 0.88rem; justify-content: center;">
-          Sí, Guardar Nombre
-        </button>
-        <button id="nickname-confirm-cancel-btn" class="btn-outline" style="flex: 1; padding: 12px; font-size: 0.88rem; justify-content: center;">
-          Corregir
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= 3. MODAL PERFIL DE USUARIO (VER / CAMBIAR ALIAS) ================= -->
-  <div id="user-profile-modal" class="modal-overlay view-hidden">
-    <div class="modal-card" style="max-width: 460px; padding: 30px 24px; position: relative;" onclick="event.stopPropagation()">
-      <button id="user-profile-close-btn" class="modal-close" title="Cerrar perfil">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-
-      <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
-        <div style="width: 52px; height: 52px; border-radius: 16px; background: rgba(255, 30, 39, 0.12); border: 1.5px solid rgba(255, 30, 39, 0.3); display: flex; align-items: center; justify-content: center; color: var(--accent-red); flex-shrink: 0;">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
+  <!-- 2. MODAL DE INSCRIPCIÓN INTELIGENTE + PASO PAGO OCR -->
+  <div id="registration-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-md">
+      <div class="modal-header">
         <div>
-          <h3 style="font-size: 1.28rem; font-weight: 900; margin: 0;">Mi Perfil HedamPro</h3>
-          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 2px 0 0;">Identidad y alias de comentarios</p>
+          <span id="regm-badge" class="badge badge-neon">INSCRIPCIÓN OFICIAL</span>
+          <h3 id="regm-title" class="modal-title">Inscribirse al Torneo</h3>
         </div>
+        <button type="button" class="modal-close-btn" data-close-modal="registration-modal" aria-label="Cerrar">✕</button>
       </div>
 
-      <div id="profile-content-area">
-        <!-- Rellenado dinámicamente por app.js -->
-      </div>
-    </div>
-  </div>
+      <form id="registration-form" class="modal-body stack-form">
+        <input type="hidden" id="reg-tournament-id" value="" />
 
-  <!-- ================= FASE 2: MODAL CHAT GLOBAL EN VIVO ================= -->
-  <div id="global-chat-modal" class="modal-overlay view-hidden" style="z-index: 2000; padding: 20px 10px;">
-    <div class="chat-live-modal" onclick="event.stopPropagation()">
-      
-      <!-- Cabecera del Chat -->
-      <div style="padding: 14px 16px; border-bottom: 1px solid rgba(255,30,39,0.2); display: flex; align-items: flex-start; justify-content: space-between; background: rgba(255,30,39,0.03); flex-wrap: nowrap; gap: 8px;">
-         <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-            <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--accent-red); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px var(--accent-red-glow); flex-shrink: 0;">
-               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <div style="min-width: 0; display: flex; flex-direction: column; justify-content: center;">
-               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                 <h3 style="font-size: 1.15rem; font-weight: 900; margin: 0; color: white; white-space: nowrap;">CHAT GLOBAL</h3>
-                 <!-- Botón Parpadeante (anim-pulse) -->
-                 <span class="anim-pulse" style="background: var(--accent-red); color: white; padding: 2px 6px; border-radius: 6px; font-size: 0.65rem; font-weight: 900; letter-spacing: 0.5px; display: inline-block;">🔴 EN VIVO</span>
-               </div>
-               <!-- Ocultamos el subtitulo en pantallas muy muy pequeñas para evitar que se aplaste -->
-               <p class="desktop-card-content" style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Mensajes en tiempo real de la comunidad</p>
-            </div>
-         </div>
-
-         <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-            <div style="text-align: right;">
-               <div style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 900; font-size: 0.95rem; color: white;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  <span id="chat-live-viewers">1,248</span>
-               </div>
-               <div style="font-size: 0.65rem; color: var(--text-muted);">conectados</div>
-            </div>
-            <button onclick="window.hedamApp.closeGlobalChat()" style="background: none; border: none; color: white; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;">
-               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-         </div>
-      </div>
-
-      <!-- Mensaje Fijado Dinámico (Oculto por defecto) -->
-      <div id="chat-live-pinned-container" class="view-hidden" style="background: rgba(255, 30, 39, 0.08); padding: 12px 16px; border-bottom: 1px solid rgba(255,30,39,0.15); display: flex; gap: 10px;">
-         <div style="color: var(--accent-red); margin-top: 2px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 8-3-3"/><path d="M12 20v-8"/><path d="M5.5 13.5 9 10"/><path d="m14 4.5 3.5 3.5"/><path d="M19 13v5.5l-4-4-4 4V13c0-2-1.5-3.5-3.5-3.5H2l4-4 4 4h5.5c2 0 3.5 1.5 3.5 3.5Z"/></svg>
-         </div>
-         <div id="chat-live-pinned-content" style="flex: 1;">
-            <!-- Se llena con JS -->
-         </div>
-      </div>
-
-      <!-- Área de Mensajes (Vacía por defecto) -->
-      <div id="chat-live-messages" style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; background-color: var(--bg-color);">
-         <!-- Mensajes reales inyectados por JS -->
-      </div>
-
-      <!-- Barra de Input de Texto -->
-      <div style="padding: 12px 16px; border-top: 1px solid rgba(255,30,39,0.2); background: #0a0a0c;">
-         <form id="chat-live-form" style="display: flex; gap: 10px; align-items: center;">
-            <div style="flex: 1; position: relative;">
-               <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-               </span>
-               <input id="chat-live-input" type="text" autocomplete="off" placeholder="Escribe un mensaje..." style="width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 14px 14px 14px 42px; border-radius: 9999px; font-size: 0.92rem; outline: none; transition: border-color 0.2s;" />
-               
-               <button type="button" id="chat-btn-insert-img" style="position: absolute; right: 44px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;" title="Enviar imagen (Pega el enlace URL)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-               </button>
-               <button type="button" id="chat-btn-insert-link" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;" title="Enviar enlace">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-               </button>
-            </div>
-            <button type="submit" style="width: 48px; height: 48px; border-radius: 50%; background: var(--accent-red); color: white; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 15px var(--accent-red-glow);">
-               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            </button>
-         </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL CHAT CERRADO (EVENTOS) ================= -->
-  <div id="chat-closed-modal" class="modal-overlay view-hidden" style="z-index: 2500;">
-    <div class="modal-card" style="max-width: 380px; padding: 0; overflow: hidden; background: #0a0a0c; border: 1.5px solid var(--accent-red); border-radius: 20px; text-align: center; position: relative;" onclick="event.stopPropagation()">
-      <button onclick="window.hedamApp.closeChatClosedModal()" class="modal-close" style="top: 12px; right: 12px; width: 30px; height: 30px; background: rgba(0,0,0,0.5); border: none;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-      
-      <!-- Imagen ilustrativa Vectorial -->
-      <div style="background: radial-gradient(circle at center, rgba(255,30,39,0.2) 0%, #0a0a0c 70%); padding: 30px 20px 10px;">
-        <div style="margin-bottom: 15px; color: var(--accent-red); display: flex; justify-content: center;" class="anim-shake">
-          <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <div id="reg-autofill-notice" class="autofill-pill view-hidden">
+          ✓ Datos del Capitán autocompletados desde tu perfil vinculado
         </div>
-        <h3 style="font-size: 1.6rem; font-weight: 900; color: white; margin: 0; text-transform: uppercase;">Chat Global</h3>
-        <div style="color: var(--accent-red); font-size: 1rem; font-weight: 900; margin-top: 4px;">ABIERTO SOLO EN FECHAS DE EVENTOS</div>
-      </div>
-      
-      <div style="padding: 20px 24px 24px;">
-        <p style="color: #a8b2c1; font-size: 0.9rem; line-height: 1.5; margin-bottom: 24px;">
-          El chat global se habilita únicamente durante los eventos oficiales de <strong>HEDAMPRO</strong>. Mantente atento a las Novedades.
-        </p>
-        <button onclick="window.hedamApp.closeChatClosedModal()" class="btn-primary" style="width: 100%; padding: 14px; font-size: 0.95rem; background: linear-gradient(135deg, #facc15, #ca8a04); color: #090a0f;">
-          Entendido
-        </button>
-      </div>
-    </div>
-  </div>
-  
-  <!-- TOAST NOTIFICACIÓN FLOTANTE -->
-  <div id="hedam-toast" class="hedam-toast-container view-hidden">
-    <div class="hedam-toast-inner">
-      <span id="hedam-toast-icon" class="vector-icon-wrap anim-sparkle"></span>
-      <span id="hedam-toast-message">Mensaje del sistema</span>
+
+        <!-- Bloque Equipo (visible en Dúo / Escuadra y Tag opcional en Solo) -->
+        <div id="reg-team-fields" class="form-grid-2">
+          <div class="form-field" id="reg-team-name-wrap">
+            <label for="reg-team-name">Nombre del Equipo / Clan *</label>
+            <input type="text" id="reg-team-name" class="input-field" placeholder="Ej: TEAM GOX" />
+          </div>
+          <div class="form-field">
+            <label for="reg-team-tag" id="reg-team-tag-label">Tag del Equipo (2-5 letras) *</label>
+            <input type="text" id="reg-team-tag" class="input-field font-mono" maxlength="6" placeholder="Ej: GOX" />
+          </div>
+        </div>
+
+        <!-- Datos del Capitán -->
+        <div class="roster-card">
+          <div class="roster-card-head">
+            <span class="badge badge-neon" id="reg-captain-role-badge">CAPITÁN (JUGADOR 1)</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="reg-cap-uid">UID Free Fire *</label>
+              <input type="text" id="reg-cap-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
+            </div>
+            <div class="form-field">
+              <label for="reg-cap-nick">Nick en Free Fire *</label>
+              <input type="text" id="reg-cap-nick" class="input-field" placeholder="Ej: GOX•CAPITAN" required />
+            </div>
+            <div class="form-field">
+              <label for="reg-cap-whatsapp">WhatsApp de Contacto *</label>
+              <input type="tel" id="reg-cap-whatsapp" class="input-field font-mono" placeholder="+51 987654321" required />
+            </div>
+            <div class="form-field">
+              <label for="reg-cap-country">País / Región *</label>
+              <input type="text" id="reg-cap-country" class="input-field" placeholder="Perú" value="Perú" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Jugadores Dinámicos según Modalidad (Dúo: J2 | Escuadra: J2, J3, J4 + Suplente J5) -->
+        <div id="reg-extra-players-container" class="stack-form"></div>
+
+        <!-- Sección de Pago + Motor OCR (Solo si entryFee > 0) -->
+        <div id="reg-payment-section" class="payment-section-box view-hidden">
+          <div class="payment-head">
+            <h4>Paso de Pago y Verificación Automática OCR</h4>
+            <strong id="reg-fee-display" class="fee-amount-pill font-mono">S/ 0.00</strong>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-pm-select">1. Elige el método de pago oficial</label>
+            <select id="reg-pm-select" class="input-field"></select>
+          </div>
+
+          <div id="reg-pm-details-card" class="pm-details-card"></div>
+
+          <div class="form-field">
+            <label>2. Sube la captura original de tu comprobante</label>
+            <label for="reg-receipt-file" class="receipt-upload-zone" id="reg-receipt-dropzone">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="reg-receipt-filename">Toca aquí para seleccionar captura de pago (Yape, Plin, Banco...)</span>
+            </label>
+            <input type="file" id="reg-receipt-file" accept="image/*" class="sr-only" />
+          </div>
+
+          <!-- Barra de Progreso Animada OCR (0% a 100%) -->
+          <div id="reg-ocr-progress-box" class="progress-wrap view-hidden">
+            <div class="progress-meta">
+              <span id="reg-ocr-progress-label">Escaneando comprobante con OCR...</span>
+              <span id="reg-ocr-progress-pct" class="font-mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="reg-ocr-progress-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Resultado Semáforo OCR (VERDE / AMARILLO / ROJO) -->
+          <div id="reg-ocr-result-box" class="ocr-traffic-card view-hidden"></div>
+        </div>
+
+        <div id="reg-form-error" class="alert-box alert-red view-hidden"></div>
+
+        <div class="modal-footer-inline">
+          <button type="button" class="btn-outline" data-close-modal="registration-modal">Cancelar</button>
+          <button type="submit" id="reg-submit-btn" class="btn-primary">
+            <span>Confirmar Inscripción</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
-<!-- ================= MODALES ELEGANTES PARA INSERTAR IMAGEN / LINK ================= -->
-  
-  <!-- Modal Imagen -->
-  <div id="chat-img-modal" class="modal-overlay view-hidden" style="z-index: 3000;">
-    <div class="modal-card" style="max-width: 400px; padding: 24px; background: #0a0a0c; border: 1.5px solid var(--border-color); border-radius: 20px;" onclick="event.stopPropagation()">
-      <h3 style="font-size: 1.15rem; font-weight: 800; color: white; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-        Enviar Imagen
-      </h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-        Pega el enlace URL directo de la imagen (debe terminar en .jpg, .png o .gif).
-      </p>
-      <input id="chat-img-url-input" type="url" placeholder="https://ejemplo.com/foto.jpg" style="width: 100%; background: #161922; border: 1px solid #282d3c; color: white; padding: 12px 14px; border-radius: 12px; font-size: 0.9rem; outline: none; margin-bottom: 16px;" />
-      <div style="display: flex; gap: 10px;">
-        <button onclick="window.hedamApp.confirmInsertImg()" class="btn-primary" style="flex: 1; padding: 12px; justify-content: center;">Insertar</button>
-        <button onclick="window.hedamApp.closeInsertModals()" class="btn-outline" style="flex: 1; padding: 12px; justify-content: center;">Cancelar</button>
+  <!-- 3. MODAL PASE DE TORNEO / CONFIRMACIÓN DE INSCRIPCIÓN -->
+  <div id="pass-success-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div id="pass-modal-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 4. MODAL CONTROL RÁPIDO DE BÓVEDA DE SALA (ADMIN) -->
+  <div id="admin-vault-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-neon">BÓVEDA PRIVADA</span>
+          <h3 id="vault-modal-title" class="modal-title">Control de Sala (ID &amp; Pass)</h3>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="admin-vault-modal">✕</button>
+      </div>
+      <form id="admin-vault-form" class="modal-body stack-form">
+        <input type="hidden" id="vault-tournament-id" value="" />
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="vault-room-id">ID de Sala *</label>
+            <input type="text" id="vault-room-id" class="input-field font-mono" placeholder="Ej: 48291038" />
+          </div>
+          <div class="form-field">
+            <label for="vault-room-pass">Contraseña *</label>
+            <input type="text" id="vault-room-pass" class="input-field font-mono" placeholder="Ej: GOX99" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="vault-map-name">Mapa Actual</label>
+          <input type="text" id="vault-map-name" class="input-field" placeholder="Ej: Mapa 1 - Bermuda" value="Mapa 1 - Bermuda" />
+        </div>
+        <div class="form-field">
+          <label for="vault-note">Nota para los Jugadores Confirmados</label>
+          <input type="text" id="vault-note" class="input-field" placeholder="Ej: Entrar 10 min antes en su casilla asignada" />
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="vault-visible" />
+          <span><strong>Hacer visible ID y Contraseña</strong> para los inscritos confirmados</span>
+        </label>
+
+        <div class="stack-btns">
+          <button type="submit" class="btn-primary w-full">Guardar Bóveda de Sala</button>
+          <button type="button" id="vault-send-push-btn" class="btn-outline w-full">
+            🔔 Guardar y Enviar Push de "¡Sala Lista!"
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. MODAL AGREGAR EQUIPO MANUALMENTE (ADMIN) -->
+  <div id="admin-manual-reg-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Agregar Equipo / Jugador Manual</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="admin-manual-reg-modal">✕</button>
+      </div>
+      <form id="admin-manual-reg-form" class="modal-body stack-form">
+        <div class="form-field">
+          <label for="mreg-tournament">Torneo *</label>
+          <select id="mreg-tournament" class="input-field" required></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="mreg-team-name">Nombre Equipo / Jugador *</label>
+            <input type="text" id="mreg-team-name" class="input-field" placeholder="Ej: ECLIPSE GAMING" required />
+          </div>
+          <div class="form-field">
+            <label for="mreg-team-tag">Tag</label>
+            <input type="text" id="mreg-team-tag" class="input-field font-mono" maxlength="6" placeholder="ECL" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="mreg-cap-uid">UID Capitán *</label>
+            <input type="text" id="mreg-cap-uid" class="input-field font-mono" placeholder="192837465" required />
+          </div>
+          <div class="form-field">
+            <label for="mreg-cap-nick">Nick Capitán *</label>
+            <input type="text" id="mreg-cap-nick" class="input-field" placeholder="ECL•LIDER" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="mreg-extra-nicks">Otros Nicks del Equipo (separados por coma, opcional)</label>
+          <input type="text" id="mreg-extra-nicks" class="input-field" placeholder="ECL•RUSHER, ECL•SNIPER, ECL•SOPORTE" />
+        </div>
+        <div class="form-field">
+          <label for="mreg-whatsapp">WhatsApp (Opcional)</label>
+          <input type="tel" id="mreg-whatsapp" class="input-field font-mono" placeholder="+51 999888777" />
+        </div>
+        <button type="submit" class="btn-primary w-full">Confirmar Cupo Manualmente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. MODAL VISOR AMPLIADO DE COMPROBANTE / QR -->
+  <div id="receipt-lightbox-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <h3 id="lightbox-title" class="modal-title">Vista de Comprobante</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="receipt-lightbox-modal">✕</button>
+      </div>
+      <div class="modal-body lightbox-body">
+        <img id="lightbox-img" src="" alt="Comprobante" class="lightbox-img" />
+        <div id="lightbox-caption" class="lightbox-caption font-mono"></div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Link -->
-  <div id="chat-link-modal" class="modal-overlay view-hidden" style="z-index: 3000;">
-    <div class="modal-card" style="max-width: 400px; padding: 24px; background: #0a0a0c; border: 1.5px solid var(--border-color); border-radius: 20px;" onclick="event.stopPropagation()">
-      <h3 style="font-size: 1.15rem; font-weight: 800; color: white; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        Adjuntar Enlace Web
-      </h3>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-        Pega el enlace web que deseas compartir con la comunidad.
-      </p>
-      <input id="chat-link-url-input" type="url" placeholder="https://hedampro.com" style="width: 100%; background: #161922; border: 1px solid #282d3c; color: white; padding: 12px 14px; border-radius: 12px; font-size: 0.9rem; outline: none; margin-bottom: 16px;" />
-      <div style="display: flex; gap: 10px;">
-        <button onclick="window.hedamApp.confirmInsertLink()" class="btn-primary" style="background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 4px 15px rgba(59,130,246,0.3); flex: 1; padding: 12px; justify-content: center;">Insertar</button>
-        <button onclick="window.hedamApp.closeInsertModals()" class="btn-outline" style="flex: 1; padding: 12px; justify-content: center;">Cancelar</button>
+  <!-- 7. MODAL GENERADOR DE FLYER DE RESULTADOS (1080x1350 PNG) -->
+  <div id="flyer-preview-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-md">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-gold">FLYER OFICIAL 1080x1350</span>
+          <h3 class="modal-title">Imagen de Resultados GOXCUP</h3>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="flyer-preview-modal">✕</button>
+      </div>
+      <div class="modal-body flyer-modal-body">
+        <canvas id="results-flyer-canvas" width="1080" height="1350" class="flyer-canvas-preview"></canvas>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="share-flyer-btn" class="btn-outline">Compartir</button>
+        <button type="button" id="download-flyer-btn" class="btn-primary">⬇ Descargar PNG (1080x1350)</button>
       </div>
     </div>
   </div>
-  
+
+  <!-- 8. MODAL INSTALAR PWA & NOTIFICACIONES -->
+  <div id="pwa-install-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Instalar App GOXCUP</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="pwa-install-modal">✕</button>
+      </div>
+      <div class="modal-body stack-form">
+        <div class="pwa-modal-hero">
+          <img
+            src="goxcup_logoo.jpeg"
+            alt="GOXCUP PWA"
+            class="pwa-modal-icon"
+            onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src='assets/goxcup_logoo.jpeg';}"
+          />
+          <p>Accede al instante a tus torneos, recibe alertas cuando se publique el ID de Sala y consulta la tabla en vivo a pantalla completa.</p>
+        </div>
+        <div class="pwa-steps-box">
+          <p><strong>Android / Chrome / Edge:</strong> Pulsa el botón de abajo o abre el menú del navegador (⋮) y elige <em>"Instalar aplicación"</em>.</p>
+          <p><strong>iPhone / Safari:</strong> Toca el botón <em>Compartir</em> y selecciona <em>"Agregar a inicio"</em>.</p>
+        </div>
+        <button type="button" id="pwa-trigger-install-btn" class="btn-primary w-full">Instalar GOXCUP Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notif-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Alertas de Sala y Torneos</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="notif-modal">✕</button>
+      </div>
+      <div class="modal-body stack-form">
+        <p id="notif-modal-desc">Activa las notificaciones Push para enterarte al segundo cuando el Admin publique el <strong>ID y Contraseña de Sala</strong> o abra nuevos torneos en GOXCUP.</p>
+        <button type="button" id="notif-activate-btn" class="btn-primary w-full">🔔 Activar Notificaciones</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLOTANTE -->
+  <div id="goxcup-toast" class="toast-banner view-hidden" role="status" aria-live="polite">
+    <span id="goxcup-toast-dot" class="toast-dot"></span>
+    <span id="goxcup-toast-msg">Listo</span>
+  </div>
 </body>
 </html>
