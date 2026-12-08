@@ -41,9 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const OFFICIAL_FF_SCORING = {
     killPoints: 1,
+    mostKillsBonusEnabled: false,
+    mostKillsBonusPoints: 3,
     placementPoints: {
-      1: 12, 2: 9, 3: 8, 4: 7, 5: 6, 6: 5,
-      7: 4, 8: 3, 9: 2, 10: 1, 11: 0, 12: 0
+      1: 15, 2: 12, 3: 10, 4: 8, 5: 7, 6: 6, 7: 5, 8: 4, 9: 3, 10: 2,
+      11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0,
+      19: 0, 20: 0, 21: 0, 22: 0, 23: 0, 24: 0
     }
   };
 
@@ -107,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
       status: 'todos',
       region: 'todas',
       mode: 'todos',
+      platform: 'todos',
       cost: 'todos',
       search: ''
     },
@@ -157,6 +161,178 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ================= 4. UTILIDADES UI, ESCAPE Y FORMATEO =================
+  const GOX_ICON_PATHS = {
+    flame: '<path d="M12 22c4.2 0 7-2.7 7-6.5 0-2.8-1.5-4.8-4.4-7.5.1 2.1-.6 3.2-1.7 4-1.1-3.9-2.8-6.5-5.7-9-.1 3.6-.8 5.7-2.1 7.8C3.8 14.8 5.4 22 12 22Z"/><path d="M12 22c-2.1-1.2-2.8-3.2-1.8-5.1.7-1.2 1.6-1.9 2-3.1 2.2 2.1 3.3 4.9-.2 8.2Z"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4"/><path d="M16 6h4v2a4 4 0 0 1-4 4"/><path d="M12 13v5"/><path d="M8 21h8"/><path d="M9 18h6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/>',
+    crown: '<path d="m2 8 5 4 5-7 5 7 5-4-2 12H4L2 8Z"/><path d="M5 21h14"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    paperclip: '<path d="m8 12.5 7.1-7.1a3.2 3.2 0 0 1 4.5 4.5l-9.2 9.2a5 5 0 0 1-7.1-7.1l9.2-9.2"/>',
+    alert: '<path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+    circleCheck: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+    circleDot: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+    circleX: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+    hourglass: '<path d="M5 3h14M5 21h14M7 3c0 5 5 5 5 9s-5 4-5 9M17 3c0 5-5 5-5 9s5 4 5 9"/>',
+    smartphone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    unlock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    skull: '<path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3Z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/><path d="M10 16h4m-2-2v2"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-6-1 3 3"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
+    pencil: '<path d="m3 17.3 11.5-11.5a2.1 2.1 0 0 1 3 3L6 20.3 3 21l.7-3.7Z"/><path d="m13 7 4 4"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2m-11 0 1 15h12l1-15M10 11v6m4-6v6"/>',
+    star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z"/>'
+  };
+
+  function goxIcon(name, size = 16) {
+    const path = GOX_ICON_PATHS[name] || GOX_ICON_PATHS.star;
+    return `<svg class="gox-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
+  }
+
+  const uidNickMemoryCache = new Map();
+  const UID_NICK_CACHE_KEY = 'goxcup_uid_nick_cache_v1';
+  const UID_NICK_CACHE_TTL = 24 * 60 * 60 * 1000;
+
+  function normalizeFreeFireNick(value) {
+    const homoglyphs = { 'а':'a', 'е':'e', 'о':'o', 'р':'p', 'с':'c', 'х':'x', 'у':'y', 'і':'i', 'ј':'j', 'к':'k', 'м':'m', 'т':'t', 'в':'b', 'н':'h' };
+    return String(value || '')
+      .normalize('NFKC')
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[аеорсхуіјкмтвн]/g, ch => homoglyphs[ch] || ch)
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  function nickSimilarity(a, b) {
+    const left = normalizeFreeFireNick(a);
+    const right = normalizeFreeFireNick(b);
+    if (!left || !right) return 0;
+    if (left === right || left.includes(right) || right.includes(left)) return 1;
+    const maxLen = Math.max(left.length, right.length);
+    if (maxLen < 3) return 0;
+    let previous = Array.from({ length: right.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= left.length; i++) {
+      const current = [i];
+      for (let j = 1; j <= right.length; j++) {
+        current[j] = Math.min(
+          current[j - 1] + 1,
+          previous[j] + 1,
+          previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1)
+        );
+      }
+      previous = current;
+    }
+    return 1 - previous[right.length] / maxLen;
+  }
+
+  function bestNickSimilarity(nick, ocrLine) {
+    const candidate = normalizeFreeFireNick(nick);
+    const line = normalizeFreeFireNick(ocrLine);
+    if (candidate.length < 3 || line.length < 3) return 0;
+    if (line.includes(candidate)) return 1;
+    const tokens = String(ocrLine || '').split(/[^\\p{L}\\p{N}]+/u).filter(Boolean);
+    let best = tokens.reduce((max, token) => Math.max(max, nickSimilarity(candidate, token)), 0);
+    const minLen = Math.max(3, candidate.length - 1);
+    const maxLen = Math.min(line.length, candidate.length + 1);
+    for (let size = minLen; size <= maxLen; size++) {
+      for (let i = 0; i + size <= line.length; i++) {
+        best = Math.max(best, nickSimilarity(candidate, line.slice(i, i + size)));
+        if (best >= 0.99) return 1;
+      }
+    }
+    return best;
+  }
+
+  async function lookupFreeFireNick(uid) {
+    const cleanUid = String(uid || '').trim();
+    if (!/^[0-9]{5,15}$/.test(cleanUid)) return null;
+    const now = Date.now();
+    if (uidNickMemoryCache.has(cleanUid)) return uidNickMemoryCache.get(cleanUid);
+
+    try {
+      const stored = JSON.parse(localStorage.getItem(UID_NICK_CACHE_KEY) || '{}');
+      const cached = stored[cleanUid];
+      if (cached && cached.nick && now - Number(cached.timestamp || 0) < UID_NICK_CACHE_TTL) {
+        uidNickMemoryCache.set(cleanUid, cached.nick);
+        return cached.nick;
+      }
+    } catch (e) { }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 3200);
+    try {
+      const endpoint = `https://hedam-backend.onrender.com/api/consultar-uid?uid=${encodeURIComponent(cleanUid)}`;
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        signal: controller.signal,
+        cache: 'no-store',
+        credentials: 'omit'
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const nick = String(
+        data?.nick || data?.nickname || data?.nombre ||
+        data?.player?.nick || data?.player?.nickname ||
+        data?.data?.nick || data?.data?.nickname ||
+        data?.result?.nick || data?.result?.nickname || ''
+      ).trim();
+      if (!nick) return null;
+      uidNickMemoryCache.set(cleanUid, nick);
+      try {
+        const cacheData = JSON.parse(localStorage.getItem(UID_NICK_CACHE_KEY) || '{}');
+        cacheData[cleanUid] = { nick, timestamp: now };
+        const entries = Object.entries(cacheData)
+          .sort((a, b) => Number(b[1]?.timestamp || 0) - Number(a[1]?.timestamp || 0))
+          .slice(0, 200);
+        localStorage.setItem(UID_NICK_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+      } catch (e) { }
+      return nick;
+    } catch (e) {
+      return null;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  }
+
+  function attachUidNickLookup(uidInput, nickInput) {
+    if (!uidInput || !nickInput || uidInput.dataset.uidLookupBound === '1') return;
+    uidInput.dataset.uidLookupBound = '1';
+    const hint = document.createElement('small');
+    hint.className = 'uid-lookup-hint';
+    hint.setAttribute('aria-live', 'polite');
+    nickInput.insertAdjacentElement('afterend', hint);
+
+    const suggest = async () => {
+      const uid = String(uidInput.value || '').trim();
+      if (!/^[0-9]{5,15}$/.test(uid)) {
+        hint.textContent = '';
+        return;
+      }
+      if (uid === uidInput.dataset.uidLookupLast) return;
+      uidInput.dataset.uidLookupLast = uid;
+      hint.textContent = 'Consultando nick asociado al UID en segundo plano…';
+      const nick = await lookupFreeFireNick(uid);
+      if (uidInput.value.trim() !== uid) return;
+      if (nick) {
+        hint.textContent = `Nick encontrado: ${nick}. Verifica que sea tu cuenta.`;
+        if (!nickInput.value.trim() || nickInput.dataset.uidAutofill === '1') {
+          nickInput.value = nick;
+          nickInput.dataset.uidAutofill = '1';
+        }
+      } else {
+        hint.textContent = 'No se pudo consultar el UID ahora. Puedes continuar y escribir el nick manualmente.';
+      }
+    };
+    uidInput.addEventListener('blur', suggest);
+    uidInput.addEventListener('change', suggest);
+  }
+
+  attachUidNickLookup(document.getElementById('prof-uid'), document.getElementById('prof-nick'));
+
   function escHtml(val) {
     return String(val ?? '')
       .replace(/&/g, '&amp;')
@@ -226,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCountdownString(isoStr, status) {
-    if (status === 'en_curso') return '🔥 EN CURSO AHORA';
+    if (status === 'en_curso') return `${goxIcon('flame', 14)} EN CURSO AHORA`;
     if (status === 'finalizado') return 'FINALIZADO';
     if (!isoStr) return 'Próximamente';
     const diff = new Date(isoStr).getTime() - Date.now();
@@ -884,10 +1060,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  ['filter-region', 'filter-mode', 'filter-cost'].forEach(id => {
+  ['filter-region', 'filter-mode', 'filter-platform', 'filter-cost'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', e => {
       if (id === 'filter-region') state.filters.region = e.target.value;
       if (id === 'filter-mode') state.filters.mode = e.target.value;
+      if (id === 'filter-platform') state.filters.platform = e.target.value;
       if (id === 'filter-cost') state.filters.cost = e.target.value;
       renderTournamentsGrid();
     });
@@ -909,13 +1086,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (state.filters.region !== 'todas' && t.region !== state.filters.region) return false;
       if (state.filters.mode !== 'todos' && t.mode !== state.filters.mode) return false;
+      if (state.filters.platform !== 'todos' && (t.platform || 'Móvil') !== state.filters.platform) return false;
 
       const fee = Number(t.entryFee || 0);
       if (state.filters.cost === 'gratis' && fee > 0) return false;
       if (state.filters.cost === 'pago' && fee <= 0) return false;
 
       if (state.filters.search) {
-        const hay = `${t.title || ''} ${t.region || ''} ${t.mode || ''} ${t.prizePoolText || ''}`.toLowerCase();
+        const hay = `${t.title || ''} ${t.region || ''} ${t.mode || ''} ${t.platform || 'Móvil'} ${t.prizePoolText || ''}`.toLowerCase();
         if (!hay.includes(state.filters.search)) return false;
       }
       return true;
@@ -963,7 +1141,9 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="t-badges-cluster">
                 ${t.isPinned ? `<span class="badge badge-gold">★ DESTACADO</span>` : ''}
                 <span class="badge badge-dark-pill">${escHtml(t.mode || 'Escuadra')}</span>
+                <span class="badge badge-dark-pill">${escHtml(t.platform || 'Móvil')}</span>
                 <span class="badge badge-dark-pill">${escHtml(t.region || 'Sudamérica')}</span>
+                <span class="badge badge-dark-pill">${Math.max(1, Number(t.matchesCount || 3))} partidas</span>
               </div>
               ${getStatusBadgeHtml(t.status)}
             </div>
@@ -974,12 +1154,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3 class="t-title">${escHtml(t.title)}</h3>
 
             <div class="t-prize-highlight">
-              <span class="t-prize-label">🏆 PREMIO TOTAL</span>
+              <span class="t-prize-label">${goxIcon('trophy')} PREMIO TOTAL</span>
               <span class="t-prize-val">${escHtml(t.prizePoolText || 'Premio Oficial')}</span>
             </div>
 
             <div class="t-meta-row">
-              <span>📅 ${escHtml(formatDateTime(t.startAt))}</span>
+              <span>${goxIcon('calendar')} ${escHtml(formatDateTime(t.startAt))}</span>
               <span class="t-countdown" data-countdown-iso="${escHtml(t.startAt || '')}" data-countdown-status="${escHtml(t.status || 'abierto')}">
                 ${escHtml(getCountdownString(t.startAt, t.status))}
               </span>
@@ -1078,8 +1258,10 @@ document.addEventListener('DOMContentLoaded', () => {
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
         ${getStatusBadgeHtml(t.status)}
         <span class="badge">${escHtml(t.mode)}</span>
+        <span class="badge">${escHtml(t.platform || 'Móvil')}</span>
+        <span class="badge">${Math.max(1, Number(t.matchesCount || 3))} partidas</span>
         <span class="badge">${escHtml(t.region)}</span>
-        <span class="badge badge-gold">🏆 ${escHtml(t.prizePoolText)}</span>
+        <span class="badge badge-gold">${goxIcon('trophy')} ${escHtml(t.prizePoolText)}</span>
       </div>
       <h3 class="modal-title">${escHtml(t.title)}</h3>
     `;
@@ -1124,6 +1306,8 @@ document.addEventListener('DOMContentLoaded', () => {
               <div><span class="kpi-label">Inicio Oficial</span><div><strong>${escHtml(formatDateTime(t.startAt))}</strong></div></div>
               <div><span class="kpi-label">Inscripción</span><div><strong>${escHtml(formatMoney(t.entryFee, t.currency))}</strong></div></div>
               <div><span class="kpi-label">Cupos Confirmados</span><div><strong class="font-mono">${confirmed} / ${maxSlots}</strong></div></div>
+              <div><span class="kpi-label">Partidas del torneo</span><div><strong class="font-mono">${Math.max(1, Number(t.matchesCount || 3))}</strong></div></div>
+              <div><span class="kpi-label">Plataforma</span><div><strong>${escHtml(t.platform || 'Móvil')}</strong></div></div>
             </div>
           </div>
 
@@ -1131,6 +1315,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="label-row-between">
               <h4 class="font-display">Sistema Oficial de Puntuación</h4>
               <span class="badge badge-neon">Kills: +${escHtml(sc.killPoints ?? 1)} pt c/u</span>
+              ${sc.mostKillsBonusEnabled ? `<span class="badge badge-gold">Bonus más kills: +${escHtml(sc.mostKillsBonusPoints ?? 3)} pts</span>` : '<span class="badge">Bonus de más kills desactivado</span>'}
             </div>
             <div class="placement-points-grid">${placementChips}</div>
           </div>
@@ -1192,8 +1377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (tab === 'leaderboard') {
       const lb = getEffectiveLeaderboard(t, state.detailParticipants);
       const rounds = Array.isArray(t.rounds) ? t.rounds : [];
-      const maxKills = lb.reduce((mx, row) => Math.max(mx, Number(row.kills || 0)), 0);
-      const mvpRow = maxKills > 0 ? lb.find(r => Number(r.kills || 0) === maxKills) : null;
+      const mvpRow = getMvpRow(lb);
 
       if (lb.length === 0) {
         body.innerHTML = `<div class="empty-state"><h4>Tabla en Vivo lista para iniciar</h4><p>Los puntajes aparecerán aquí en tiempo real apenas se publique la primera ronda.</p></div>`;
@@ -1209,7 +1393,7 @@ document.addEventListener('DOMContentLoaded', () => {
               return `
                 <details class="subcard-box">
                   <summary style="cursor:pointer;font-weight:800;font-family:'Oxanium',sans-serif;">
-                    🗺️ ${escHtml(rd.name || 'Ronda')} — ${rRows.length} equipos registrados
+                    ${goxIcon('map')} ${escHtml(rd.name || 'Ronda')} — ${rRows.length} equipos registrados
                   </summary>
                   <div class="table-responsive" style="margin-top:10px;">
                     <table class="esports-table">
@@ -1219,7 +1403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       <tbody>
                         ${rRows.map(rr => `
                           <tr>
-                            <td class="font-mono">#${escHtml(rr.position || '-')} ${Number(rr.position) === 1 ? '👑' : ''}</td>
+                            <td class="font-mono">#${escHtml(rr.position || '-')} ${Number(rr.position) === 1 ? goxIcon('crown', 13) : ''}</td>
                             <td><strong>${escHtml(rr.teamName)}</strong></td>
                             <td class="font-mono">${escHtml(rr.kills || 0)}</td>
                             <td class="font-mono">${escHtml(rr.placementPoints || 0)}</td>
@@ -1239,8 +1423,9 @@ document.addEventListener('DOMContentLoaded', () => {
       body.innerHTML = `
         ${mvpRow ? `
           <div class="t-prize-highlight" style="margin-bottom:14px;">
-            <span class="t-prize-label">🎯 MVP DE KILLS EN VIVO</span>
-            <span class="t-prize-val">${mvpRow.teamTag ? `[${escHtml(mvpRow.teamTag)}] ` : ''}${escHtml(mvpRow.teamName)} — ${mvpRow.kills} KILLS</span>
+            <span class="t-prize-label">${goxIcon('target')} ${t.status === 'finalizado' ? 'MVP DEL TORNEO' : 'MVP DE KILLS EN VIVO'}</span>
+            <span class="t-prize-val">${mvpRow.teamTag ? `[${escHtml(mvpRow.teamTag)}] ` : ''}${escHtml(mvpRow.teamName)} — ${mvpRow.kills} KILLS · ${mvpRow.totalPoints} PTS</span>
+            <small class="mvp-criteria">Criterio: mayor cantidad de kills acumuladas; en empate, mayor puntaje total. ${t.status === 'finalizado' ? 'MVP definitivo del torneo.' : 'Cálculo provisional en tiempo real.'}</small>
           </div>
         ` : ''}
 
@@ -1253,6 +1438,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <th>Booyahs</th>
                 <th>Kills</th>
                 <th>Pts Pos.</th>
+                <th>Bonus</th>
                 <th>Total Pts</th>
               </tr>
             </thead>
@@ -1261,19 +1447,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rank = idx + 1;
                 const rowClass = rank <= 3 ? `rank-row-${rank}` : '';
                 const pillClass = rank <= 3 ? `top-${rank}` : '';
-                const isMvp = maxKills > 0 && Number(row.kills || 0) === maxKills;
+                const isMvp = Boolean(mvpRow && row.regId === mvpRow.regId);
                 return `
                   <tr class="${rowClass}">
                     <td><span class="rank-pill ${pillClass}">${rank}</span></td>
                     <td>
                       ${row.teamTag ? `<span class="badge font-mono">[${escHtml(row.teamTag)}]</span> ` : ''}
                       <strong>${escHtml(row.teamName)}</strong>
-                      ${rank === 1 && row.totalPoints > 0 ? `<span class="badge badge-gold">👑 TOP 1</span>` : ''}
-                      ${isMvp ? `<span class="badge badge-neon">🎯 MVP KILLS</span>` : ''}
+                      ${rank === 1 && row.totalPoints > 0 ? `<span class="badge badge-gold">${goxIcon('crown', 13)} TOP 1</span>` : ''}
+                      ${isMvp ? `<span class="badge badge-neon">${goxIcon('target', 13)} MVP</span>` : ''}
                     </td>
                     <td class="font-mono">${escHtml(row.booyahs || 0)}</td>
                     <td class="font-mono">${escHtml(row.kills || 0)}</td>
                     <td class="font-mono">${escHtml(row.placementPoints || 0)}</td>
+                    <td class="font-mono">${escHtml(row.bonusPoints || 0)}</td>
                     <td class="font-mono" style="font-size:1rem;font-weight:800;color:var(--accent-bright);">${escHtml(row.totalPoints || 0)}</td>
                   </tr>
                 `;
@@ -1299,13 +1486,14 @@ document.addEventListener('DOMContentLoaded', () => {
         teamTag: reg.teamTag || '',
         captainUid: reg.captainUid || '',
         playerUids: Array.isArray(reg.playerUids) ? reg.playerUids : [],
-        nicks: Array.isArray(reg.players) ? reg.players.map(p => p.nick) : [],
+        nicks: Array.isArray(reg.rosterSnapshot) && reg.rosterSnapshot.length ? reg.rosterSnapshot.map(p => p.nick) : (Array.isArray(reg.players) ? reg.players.map(p => p.nick) : []),
         booyahs: 0,
         kills: 0,
         placementPoints: 0,
         killPoints: 0,
         totalPoints: 0,
-        roundsPlayed: 0
+        roundsPlayed: 0,
+        bonusPoints: 0
       });
     });
 
@@ -1326,7 +1514,8 @@ document.addEventListener('DOMContentLoaded', () => {
             placementPoints: 0,
             killPoints: 0,
             totalPoints: 0,
-            roundsPlayed: 0
+            roundsPlayed: 0,
+            bonusPoints: 0
           });
         }
         const entry = map.get(key);
@@ -1345,7 +1534,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const arr = Array.from(map.values());
-    arr.sort((a, b) => {
+    if (sc.mostKillsBonusEnabled) {
+      const maxKills = arr.reduce((max, row) => Math.max(max, Number(row.kills || 0)), 0);
+      const bonus = Math.max(0, Number(sc.mostKillsBonusPoints ?? 3));
+      if (maxKills > 0 && bonus > 0) {
+        arr.forEach(row => {
+          if (Number(row.kills || 0) === maxKills) {
+            row.bonusPoints = bonus;
+            row.totalPoints += bonus;
+          }
+        });
+      }
+    }
+    arr.sort((a, b) => {}
       if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
       if (b.booyahs !== a.booyahs) return b.booyahs - a.booyahs;
       if (b.kills !== a.kills) return b.kills - a.kills;
@@ -1355,12 +1556,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return arr;
   }
 
+  function getMvpRow(leaderboard = []) {
+    return (Array.isArray(leaderboard) ? leaderboard : [])
+      .filter(row => Number(row.kills || 0) > 0)
+      .sort((a, b) => {
+        if (Number(b.kills || 0) !== Number(a.kills || 0)) return Number(b.kills || 0) - Number(a.kills || 0);
+        if (Number(b.totalPoints || 0) !== Number(a.totalPoints || 0)) return Number(b.totalPoints || 0) - Number(a.totalPoints || 0);
+        return String(a.teamName || '').localeCompare(String(b.teamName || ''));
+      })[0] || null;
+  }
+
   function getEffectiveLeaderboard(tournament, confirmedParticipants = []) {
-    if (Array.isArray(tournament?.leaderboard) && tournament.leaderboard.length > 0) {
-      return tournament.leaderboard;
-    }
     if (Array.isArray(tournament?.rounds) && tournament.rounds.length > 0) {
       return computeTournamentLeaderboard(tournament.rounds, tournament.scoringConfig, confirmedParticipants);
+    }
+    if (Array.isArray(tournament?.leaderboard) && tournament.leaderboard.length > 0) {
+      return tournament.leaderboard;
     }
     if (confirmedParticipants.length > 0) {
       return computeTournamentLeaderboard([], tournament?.scoringConfig, confirmedParticipants);
@@ -1390,8 +1601,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('regm-title').textContent = t.title;
     document.getElementById('reg-form-error')?.classList.add('view-hidden');
 
-    // Campos dinámicos según modalidad (Solo / Dúo / Escuadra)
+    // Campos dinámicos según modalidad.
     const isSolo = t.mode === 'Solo';
+    const isSquadMode = t.mode === 'Escuadra' || t.mode === 'Duelo de Escuadras';
     const teamNameWrap = document.getElementById('reg-team-name-wrap');
     const teamNameInput = document.getElementById('reg-team-name');
     const teamTagInput = document.getElementById('reg-team-tag');
@@ -1433,7 +1645,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (extraContainer) {
       if (t.mode === 'Dúo') {
         extraContainer.innerHTML = buildExtraPlayerCardHtml(2, 'JUGADOR 2 (TITULAR)', true);
-      } else if (t.mode === 'Escuadra') {
+      } else if (isSquadMode) {
         extraContainer.innerHTML = [
           buildExtraPlayerCardHtml(2, 'JUGADOR 2 (TITULAR)', true),
           buildExtraPlayerCardHtml(3, 'JUGADOR 3 (TITULAR)', true),
@@ -1443,6 +1655,14 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         extraContainer.innerHTML = '';
       }
+    }
+
+    attachUidNickLookup(document.getElementById('reg-cap-uid'), document.getElementById('reg-cap-nick'));
+    extraContainer?.querySelectorAll('[data-extra-player]').forEach(card => {
+      attachUidNickLookup(card.querySelector('.extra-p-uid'), card.querySelector('.extra-p-nick'));
+    });
+    if (document.getElementById('reg-cap-uid')?.value) {
+      document.getElementById('reg-cap-uid').dispatchEvent(new Event('change'));
     }
 
     // Configurar paso de Pago + OCR si entryFee > 0
@@ -1757,7 +1977,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const teamName = isSolo ? capNick : rawTeamName;
     const teamTag = rawTeamTag;
 
-    if (!isSolo && !teamName) return showRegError('Ingresa el Nombre de tu Equipo.');
     if (!isSolo && !teamTag) return showRegError('Ingresa el Tag de tu Equipo (2-5 letras).');
 
     const players = [{ uid: capUid, nick: capNick, role: 'capitan' }];
@@ -1840,6 +2059,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const nowIso = new Date().toISOString();
+      let assignedTeamName = teamName;
       const newRegRef = firestoreDb.collection('registrations').doc();
       const tRef = firestoreDb.collection('tournaments').doc(t.id);
       const opDocId = nroOperacion ? window.GoxOcr.sanitizeOperationDocId(nroOperacion) : '';
@@ -1857,6 +2077,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const currConfirmed = Math.max(0, Number(tData.confirmedCount || 0));
         const currPending = Math.max(0, Number(tData.pendingCount || 0));
         const maxSlots = Math.max(1, Number(tData.maxSlots || 12));
+        const registrationOrder = Math.max(Number(tData.registrationSequence || 0), currConfirmed + currPending) + 1;
+        assignedTeamName = isSolo ? capNick : (rawTeamName || `${tData.mode === 'Dúo' ? 'DÚO' : 'ESCUADRA'} #${registrationOrder}`);
 
         if (targetStatus === 'confirmado' && currConfirmed >= maxSlots) {
           throw new Error('¡Lo sentimos! Se acaba de ocupar el último cupo confirmado del torneo.');
@@ -1874,8 +2096,12 @@ document.addEventListener('DOMContentLoaded', () => {
           tournamentTitle: tData.title || t.title,
           mode: tData.mode || t.mode,
           region: tData.region || t.region,
-          teamName,
+          teamName: assignedTeamName,
           teamTag,
+          registrationOrder,
+          rosterLocked: true,
+          rosterLockedAt: nowIso,
+          rosterSnapshot: players.map(p => ({ uid: p.uid, nick: p.nick, role: p.role })),
           captainName: capNick,
           captainUid: capUid,
           captainWhatsapp: capWhatsapp,
@@ -1901,7 +2127,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const nextStatus = nextConfirmed >= maxSlots ? 'lleno' : (tData.status || 'abierto');
           tx.update(tRef, {
             confirmedCount: nextConfirmed,
-            status: nextStatus
+            status: nextStatus,
+            registrationSequence: registrationOrder
           });
           if (usedOpRef) {
             tx.set(usedOpRef, {
@@ -1914,7 +2141,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         } else {
           tx.update(tRef, {
-            pendingCount: currPending + 1
+            pendingCount: currPending + 1,
+            registrationSequence: registrationOrder
           });
         }
       });
@@ -1932,7 +2160,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showRegistrationPassModal({
         regId: newRegRef.id,
         tournament: t,
-        teamName,
+        teamName: assignedTeamName,
         teamTag,
         captainUid: capUid,
         captainNick: capNick,
@@ -2495,13 +2723,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // Formulario Admin Crear/Editar Torneo
   function renderTournamentFormScoringInputs(scoring = OFFICIAL_FF_SCORING) {
     const killInput = document.getElementById('tf-kill-points');
+    const bonusEnabled = document.getElementById('tf-most-kills-bonus-enabled');
+    const bonusPoints = document.getElementById('tf-most-kills-bonus-points');
     const grid = document.getElementById('tf-placement-grid');
     if (killInput) killInput.value = Number(scoring?.killPoints ?? 1);
+    if (bonusEnabled) bonusEnabled.checked = Boolean(scoring?.mostKillsBonusEnabled);
+    if (bonusPoints) {
+      bonusPoints.value = Number(scoring?.mostKillsBonusPoints ?? 3);
+      bonusPoints.disabled = !bonusEnabled?.checked;
+    }
     if (!grid) return;
 
     const pp = scoring?.placementPoints || OFFICIAL_FF_SCORING.placementPoints;
     const cells = [];
-    for (let pos = 1; pos <= 12; pos++) {
+    for (let pos = 1; pos <= 24; pos++) {}
       cells.push(`
         <label class="placement-cell">
           <span>#${pos}</span>
@@ -2547,6 +2782,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tf-submit-btn').innerHTML = `<span>Guardar y Publicar Torneo</span>`;
     document.getElementById('tf-title').value = '';
     document.getElementById('tf-mode').value = 'Escuadra';
+    document.getElementById('tf-platform').value = 'Móvil';
+    document.getElementById('tf-matches-count').value = '3';
     document.getElementById('tf-region').value = 'Sudamérica';
     document.getElementById('tf-max-slots').value = '12';
     document.getElementById('tf-entry-fee').value = '0';
@@ -2566,6 +2803,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTournamentFormPrizes();
     renderTournamentFormScoringInputs(OFFICIAL_FF_SCORING);
   }
+
+  document.getElementById('tf-most-kills-bonus-enabled')?.addEventListener('change', e => {
+    const pointsInput = document.getElementById('tf-most-kills-bonus-points');
+    if (pointsInput) pointsInput.disabled = !e.target.checked;
+  });
 
   resetTournamentForm();
 
@@ -2614,6 +2856,8 @@ document.addEventListener('DOMContentLoaded', () => {
       bannerUrl: document.getElementById('tf-banner-url').value.trim(),
       region: document.getElementById('tf-region').value,
       mode: document.getElementById('tf-mode').value,
+      platform: document.getElementById('tf-platform').value || 'Móvil',
+      matchesCount: Math.max(1, Math.min(24, Number(document.getElementById('tf-matches-count').value || 3))),
       maxSlots: Math.max(2, Number(document.getElementById('tf-max-slots').value || 12)),
       entryFee: Math.max(0, Number(document.getElementById('tf-entry-fee').value || 0)),
       currency: document.getElementById('tf-currency').value || 'S/',
@@ -2624,6 +2868,8 @@ document.addEventListener('DOMContentLoaded', () => {
       rules: document.getElementById('tf-rules').value.trim() || DEFAULT_FF_RULES,
       scoringConfig: {
         killPoints: Math.max(0, Number(document.getElementById('tf-kill-points').value || 1)),
+        mostKillsBonusEnabled: Boolean(document.getElementById('tf-most-kills-bonus-enabled').checked),
+        mostKillsBonusPoints: Math.max(0, Math.min(100, Number(document.getElementById('tf-most-kills-bonus-points').value || 0))),
         placementPoints
       },
       isPinned: document.getElementById('tf-pinned').checked
@@ -2661,6 +2907,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('tf-title').value = t.title || '';
     document.getElementById('tf-mode').value = t.mode || 'Escuadra';
+    document.getElementById('tf-platform').value = t.platform || 'Móvil';
+    document.getElementById('tf-matches-count').value = Math.max(1, Number(t.matchesCount || 3));
     document.getElementById('tf-region').value = t.region || 'Sudamérica';
     document.getElementById('tf-max-slots').value = Number(t.maxSlots || 12);
     document.getElementById('tf-entry-fee').value = Number(t.entryFee || 0);
