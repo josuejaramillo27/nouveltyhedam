@@ -3423,6 +3423,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const nowIso = new Date().toISOString();
+    const frozenManualRoster = players.map(player => ({
+      uid: String(player.uid),
+      nick: String(player.nick),
+      role: player.role
+    }));
     try {
       const regRef = firestoreDb.collection('registrations').doc();
       const tRef = firestoreDb.collection('tournaments').doc(t.id);
@@ -3442,7 +3447,10 @@ document.addEventListener('DOMContentLoaded', () => {
           captainUid: capUid,
           captainWhatsapp: whatsapp,
           country: 'Perú',
-          players,
+          players: frozenManualRoster,
+          rosterSnapshot: frozenManualRoster,
+          rosterLocked: true,
+          rosterLockedAt: nowIso,
           playerUids: players.map(p => p.uid),
           paymentMethodUsed: 'Registro Manual Admin',
           entryFeePaid: Number(t.entryFee || 0),
@@ -3455,7 +3463,10 @@ document.addEventListener('DOMContentLoaded', () => {
           verifiedAt: nowIso,
           verifiedBy: 'admin'
         });
-        tx.update(tRef, { confirmedCount: nextConf });
+        tx.update(tRef, {
+          confirmedCount: nextConf,
+          registrationSequence: Number(tData.registrationSequence || 0) + 1
+        });
       });
 
       closeModal('admin-manual-reg-modal');
