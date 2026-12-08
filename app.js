@@ -197,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pencil: '<path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.8 5Z"/>',
       trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
       skull: '<path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/><path d="M10 16h4m-2-2v2"/>',
+      star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l6.9-1L12 2Z"/>',
       x: '<path d="m18 6-12 12M6 6l12 12"/>'
     };
     const body = shapes[name] || shapes.target;
@@ -263,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCountdownString(isoStr, status) {
-    if (status === 'en_curso') return '🔥 EN CURSO AHORA';
+    if (status === 'en_curso') return 'EN CURSO AHORA';
     if (status === 'finalizado') return 'FINALIZADO';
     if (!isoStr) return 'Próximamente';
     const diff = new Date(isoStr).getTime() - Date.now();
@@ -1115,7 +1116,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ${bannerHtml}
             <div class="t-badges-top">
               <div class="t-badges-cluster">
-                ${t.isPinned ? `<span class="badge badge-gold">★ DESTACADO</span>` : ''}
+                ${t.isPinned ? `<span class="badge badge-gold">${iconSvg('star',13)} DESTACADO</span>` : ''}
                 <span class="badge badge-dark-pill">${escHtml(t.mode || 'Escuadra')}</span>
                 <span class="badge badge-dark-pill">${escHtml(t.region || 'Sudamérica')}</span>
                 <span class="badge badge-dark-pill">${escHtml(t.platform || 'Móvil')}</span>
@@ -1309,7 +1310,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <ul class="rules-list">
           ${lines.map((line, i) => `
             <li>
-              <span class="rule-bullet font-mono">${String(i + 1).padStart(2, '0')} ✓</span>
+              <span class="rule-bullet font-mono">${String(i + 1).padStart(2, '0')} ${iconSvg('check',12)}</span>
               <span>${escHtml(line)}</span>
             </li>
           `).join('')}
@@ -1745,7 +1746,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!file) return;
     state.currentReceiptFile = file;
     const lbl = document.getElementById('reg-receipt-filename');
-    if (lbl) lbl.textContent = `📎 ${file.name}`;
+    if (lbl) lbl.textContent = `${iconSvg('paperclip',14)} ${file.name}`;
     runReceiptOcrAnalysis(file);
   });
 
@@ -1810,7 +1811,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (resBox) {
         resBox.className = 'ocr-traffic-card semaforo-amarillo';
         resBox.innerHTML = `
-          <strong>⚠️ Revisión Manual Requerida</strong>
+          <strong>${iconSvg('warning',15)} Revisión Manual Requerida</strong>
           <p>No se pudo completar la lectura automática en este dispositivo (${escHtml(err.message)}). Puedes enviar tu captura para que el Admin la revise manualmente.</p>
         `;
         resBox.classList.remove('view-hidden');
@@ -1850,7 +1851,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resBox.className = 'ocr-traffic-card semaforo-verde';
       resBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:#4ade80;">🟢 SEMÁFORO VERDE — COMPROBANTE VERIFICADO</strong>
+          <strong style="color:#4ade80;">${iconSvg('checkCircle',15)} SEMÁFORO VERDE — COMPROBANTE VERIFICADO</strong>
           <span class="badge badge-neon font-mono">OP: ${escHtml(res.nroOperacion)}</span>
         </div>
         <p>${escHtml(res.mensajeUsuario)}</p>
@@ -1859,7 +1860,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>✓ Confirmar Cupo Automáticamente</span>`;
+      submitBtn.innerHTML = `<span>${iconSvg('check',14)} Confirmar Cupo Automáticamente</span>`;
     } else if (res.semaforo === 'AMARILLO') {
       const detalles = Array.isArray(res.erroresDetallados) && res.erroresDetallados.length
         ? res.erroresDetallados.map(d => `<li>• ${escHtml(d)}</li>`).join('')
@@ -1868,7 +1869,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resBox.className = 'ocr-traffic-card semaforo-amarillo';
       resBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:var(--gold);">🟡 SEMÁFORO AMARILLO — PASA A REVISIÓN DEL ADMIN</strong>
+          <strong style="color:var(--gold);">${iconSvg('alertCircle',15)} SEMÁFORO AMARILLO — PASA A REVISIÓN DEL ADMIN</strong>
           ${res.nroOperacion ? `<span class="badge badge-gold font-mono">OP: ${escHtml(res.nroOperacion)}</span>` : ''}
         </div>
         <p>Tu inscripción se enviará en estado <strong>Pendiente de Revisión</strong>. El Administrador verificará tu captura en breve:</p>
@@ -1884,7 +1885,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resBox.className = 'ocr-traffic-card semaforo-rojo';
       resBox.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:var(--error-red);">🔴 SEMÁFORO ROJO — COMPROBANTE BLOQUEADO</strong>
+          <strong style="color:var(--error-red);">${iconSvg('ban',15)} SEMÁFORO ROJO — COMPROBANTE BLOQUEADO</strong>
           <span class="badge badge-red">${escHtml(res.codigoBloqueo || 'BLOQUEADO')}</span>
         </div>
         <p style="font-weight:700;color:var(--error-red);">${escHtml(res.mensajeUsuario)}</p>
@@ -2157,7 +2158,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="tournament-pass-card" style="${isConfirmed ? '' : 'border-color:var(--gold);'}">
         <div>
           <span class="badge ${isConfirmed ? 'badge-neon' : 'badge-gold'}">
-            ${isConfirmed ? '✓ CUPO OFICIAL CONFIRMADO' : '⏳ COMPROBANTE EN REVISIÓN'}
+            ${isConfirmed ? `${iconSvg('checkCircle',14)} CUPO OFICIAL CONFIRMADO` : `${iconSvg('clock',14)} COMPROBANTE EN REVISIÓN`}
           </span>
         </div>
         <h3 class="font-display" style="font-size:1.3rem;">
@@ -2179,7 +2180,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="stack-btns">
           ${waUrl ? `
             <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-neon w-full">
-              <span>📲 Unirse al Grupo Oficial de WhatsApp</span>
+              <span>${iconSvg('message',14)} Unirse al Grupo Oficial de WhatsApp</span>
             </a>
           ` : ''}
           <button type="button" class="btn-primary w-full" id="pass-goto-my-tournaments">
@@ -2306,7 +2307,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (banner) {
       banner.innerHTML = `
-        <span>✓ Perfil activo: <strong>${escHtml(state.playerProfile.nick)}</strong> (<code class="font-mono">UID: ${escHtml(myUid)}</code>)</span>
+        <span>${iconSvg('checkCircle',14)} Perfil activo: <strong>${escHtml(state.playerProfile.nick)}</strong> (<code class="font-mono">UID: ${escHtml(myUid)}</code>)</span>
         <button type="button" class="btn-ghost-sm" id="unlink-profile-btn">Cambiar de cuenta</button>
       `;
       banner.classList.remove('view-hidden');
@@ -2371,9 +2372,9 @@ document.addEventListener('DOMContentLoaded', () => {
       activeBox.innerHTML = activeRegs.map(({ reg, t }) => {
         const title = t?.title || reg.tournamentTitle || 'Torneo GOXCUP';
         const vault = t?.roomVault || {};
-        let statusPill = `<span class="badge badge-neon">✓ CUPO CONFIRMADO</span>`;
+        let statusPill = `<span class="badge badge-neon">${iconSvg('checkCircle',13)} CUPO CONFIRMADO</span>`;
         if (reg.status === 'pendiente_revision') statusPill = `<span class="badge badge-gold">⏳ PAGO EN REVISIÓN</span>`;
-        if (reg.status === 'rechazado') statusPill = `<span class="badge badge-red">✕ RECHAZADO</span>`;
+        if (reg.status === 'rechazado') statusPill = `<span class="badge badge-red">${iconSvg('x',13)} RECHAZADO</span>`;
 
         let vaultHtml = '';
         if (reg.status === 'confirmado') {
@@ -2381,7 +2382,7 @@ document.addEventListener('DOMContentLoaded', () => {
             vaultHtml = `
               <div class="room-vault-unlocked">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <strong class="font-display text-neon">🔓 BÓVEDA DE SALA HABILITADA</strong>
+                  <strong class="font-display text-neon">${iconSvg('lockOpen',14)} BÓVEDA DE SALA HABILITADA</strong>
                   <span class="badge badge-neon">${escHtml(vault.mapName || 'Sala Oficial')}</span>
                 </div>
                 <div class="vault-credentials-grid">
@@ -2400,13 +2401,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="copy-chip-btn" data-copy-val="${escHtml(vault.roomPassword || '')}" data-copy-lbl="Contraseña copiada">Copiar</button>
                   </div>
                 </div>
-                ${vault.note ? `<div style="font-size:0.8rem;color:var(--text-secondary);">📌 ${escHtml(vault.note)}</div>` : ''}
+                ${vault.note ? `<div style="font-size:0.8rem;color:var(--text-secondary);">${iconSvg('pin',13)} ${escHtml(vault.note)}</div>` : ''}
               </div>
             `;
           } else {
             vaultHtml = `
               <div class="room-vault-locked">
-                🔒 <strong>Bóveda de Sala Protegida:</strong> El ID y Contraseña aparecerán aquí automáticamente apenas el Admin habilite la sala.
+                ${iconSvg('lock',14)} <strong>Bóveda de Sala Protegida:</strong> El ID y Contraseña aparecerán aquí automáticamente apenas el Admin habilite la sala.
               </div>
             `;
           }
@@ -2466,9 +2467,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="my-reg-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <span class="badge ${rank === 1 ? 'badge-gold' : ''}">
-                ${rank ? `PUESTO FINAL #${rank} ${rank === 1 ? '👑' : ''}` : 'FINALIZADO'}
+                ${rank ? `PUESTO FINAL #${rank}` : 'FINALIZADO'}
               </span>
-              ${prizeWon && rank <= prizes.length ? `<span class="badge badge-gold">🏆 Premio: ${escHtml(prizeWon)}</span>` : ''}
+              ${prizeWon && rank <= prizes.length ? `<span class="badge badge-gold">${iconSvg('trophy',13)} Premio: ${escHtml(prizeWon)}</span>` : ''}
             </div>
             <h4 class="font-display">${escHtml(t?.title || reg.tournamentTitle)}</h4>
             <div style="font-size:0.84rem;color:var(--text-secondary);">
@@ -2557,7 +2558,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const top3 = rows.slice(0, 3);
-    const medals = ['🥇 TOP 1 LIGA', '🥈 TOP 2 LIGA', '🥉 TOP 3 LIGA'];
+    const medals = [`${iconSvg('medal',14)} TOP 1 LIGA`, `${iconSvg('medal',14)} TOP 2 LIGA`, `${iconSvg('medal',14)} TOP 3 LIGA`];
     podiumEl.innerHTML = top3.map((r, i) => `
       <div class="podium-card podium-${i + 1}">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2566,7 +2567,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <strong class="font-display" style="font-size:1.22rem;">${escHtml(r.name)}</strong>
         <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);">
-          <span>🏆 ${r.won} Ganados • 💀 ${r.kills} Kills</span>
+          <span>${iconSvg('trophy',13)} ${r.won} Ganados • ${iconSvg('skull',13)} ${r.kills} Kills</span>
           <strong class="font-mono text-neon">${r.points} PTS</strong>
         </div>
       </div>
@@ -2641,7 +2642,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pendingList = document.getElementById('admin-overview-pending-list');
     if (pendingList) {
       if (pendingRegs.length === 0) {
-        pendingList.innerHTML = `<p style="color:var(--text-secondary);font-size:0.84rem;">✓ No hay pagos pendientes de revisión en este momento.</p>`;
+        pendingList.innerHTML = `<p style="color:var(--text-secondary);font-size:0.84rem;">${iconSvg('checkCircle',14)} No hay pagos pendientes de revisión en este momento.</p>`;
       } else {
         pendingList.innerHTML = pendingRegs.slice(0, 5).map(r => `
           <div class="admin-t-item" style="padding:10px 12px;">
@@ -2676,7 +2677,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div>
                   <strong>${escHtml(t.title)}</strong>
                   <div class="font-mono" style="font-size:0.76rem;color:var(--text-secondary);">
-                    ${v.roomId ? `ID: ${escHtml(v.roomId)} • ${v.visible ? '🟢 Visible' : '🔒 Oculta'}` : 'Sala aún sin configurar'}
+                    ${v.roomId ? `ID: ${escHtml(v.roomId)} • ${v.visible ? `${iconSvg('eye',13)} Visible` : `${iconSvg('lock',13)} Oculta`}` : 'Sala aún sin configurar'}
                   </div>
                 </div>
                 <button type="button" class="btn-outline btn-xs" data-open-vault="${escHtml(t.id)}">Configurar Sala</button>
@@ -2722,7 +2723,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="prize-row-item">
         <input type="text" class="input-field prize-place-in" data-idx="${idx}" value="${escHtml(p.place)}" placeholder="Ej: 1er Lugar" />
         <input type="text" class="input-field prize-val-in" data-idx="${idx}" value="${escHtml(p.prize)}" placeholder="Ej: S/ 150.00" />
-        <button type="button" class="btn-danger-outline btn-xs" data-del-prize="${idx}">✕</button>
+        <button type="button" class="btn-danger-outline btn-xs" data-del-prize="${idx}">${iconSvg('x',12)}</button>
       </div>
     `).join('');
 
@@ -2931,13 +2932,13 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div class="admin-t-actions">
-            <button type="button" class="btn-primary btn-xs" data-vault-t="${escHtml(t.id)}">🔑 Sala ID / Pass</button>
-            <button type="button" class="btn-outline btn-xs" data-scores-t="${escHtml(t.id)}">📊 Cargar Puntajes</button>
-            <button type="button" class="btn-outline btn-xs" data-edit-t="${escHtml(t.id)}">✏️ Editar</button>
+            <button type="button" class="btn-primary btn-xs" data-vault-t="${escHtml(t.id)}">${iconSvg('key',13)} Sala ID / Pass</button>
+            <button type="button" class="btn-outline btn-xs" data-scores-t="${escHtml(t.id)}">${iconSvg('chart',13)} Cargar Puntajes</button>
+            <button type="button" class="btn-outline btn-xs" data-edit-t="${escHtml(t.id)}">${iconSvg('pencil',13)} Editar</button>
             ${t.status !== 'finalizado'
-              ? `<button type="button" class="btn-gold btn-xs" data-finalize-t="${escHtml(t.id)}">🏆 Finalizar Torneo</button>`
+              ? `<button type="button" class="btn-gold btn-xs" data-finalize-t="${escHtml(t.id)}">${iconSvg('trophy',13)} Finalizar Torneo</button>`
               : ''}
-            <button type="button" class="btn-danger-outline btn-xs" data-delete-t="${escHtml(t.id)}">🗑️</button>
+            <button type="button" class="btn-danger-outline btn-xs" data-delete-t="${escHtml(t.id)}">${iconSvg('trash',13)}</button>
           </div>
         </div>
       `;
@@ -3020,7 +3021,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sendPush) {
       try {
         const res = await sendRenderPushNotification(
-          `🔓 ¡SALA LISTA EN GOXCUP! — ${t.title}`,
+          `¡SALA LISTA EN GOXCUP! — ${t.title}`,
           `El ID y Contraseña de ${roomVault.mapName} ya están disponibles en tu Bóveda de Sala ("Mis Torneos"). ¡Ingresa ahora!`
         );
         showToast(`Bóveda publicada y Push enviado (${res.enviados || 'OK'} dispositivos).`);
@@ -3170,9 +3171,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const ocr = r.ocrData || {};
       const sem = ocr.semaforo || (r.verifiedBy === 'gratis' ? 'GRATIS' : 'MANUAL');
       let semBadge = `<span class="badge">${escHtml(sem)}</span>`;
-      if (sem === 'VERDE') semBadge = `<span class="badge badge-neon">🟢 OCR VERDE</span>`;
-      if (sem === 'AMARILLO') semBadge = `<span class="badge badge-gold">🟡 OCR AMARILLO</span>`;
-      if (sem === 'ROJO') semBadge = `<span class="badge badge-red">🔴 OCR ROJO</span>`;
+      if (sem === 'VERDE') semBadge = `<span class="badge badge-neon">${iconSvg('checkCircle',13)} OCR VERDE</span>`;
+      if (sem === 'AMARILLO') semBadge = `<span class="badge badge-gold">${iconSvg('alertCircle',13)} OCR AMARILLO</span>`;
+      if (sem === 'ROJO') semBadge = `<span class="badge badge-red">${iconSvg('ban',13)} OCR ROJO</span>`;
 
       let statusBadge = `<span class="badge badge-neon">CONFIRMADO</span>`;
       if (r.status === 'pendiente_revision') statusBadge = `<span class="badge badge-gold">PENDIENTE REVISIÓN</span>`;
@@ -3226,12 +3227,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <div class="admin-t-actions">
             ${r.status !== 'confirmado'
-              ? `<button type="button" class="btn-primary btn-xs" data-approve-reg="${escHtml(r.id)}">✓ Aprobar Cupo</button>`
+              ? `<button type="button" class="btn-primary btn-xs" data-approve-reg="${escHtml(r.id)}">${iconSvg('check',13)} Aprobar Cupo</button>`
               : ''}
             ${r.status !== 'rechazado'
-              ? `<button type="button" class="btn-danger-outline btn-xs" data-reject-reg="${escHtml(r.id)}">✕ Rechazar</button>`
+              ? `<button type="button" class="btn-danger-outline btn-xs" data-reject-reg="${escHtml(r.id)}">${iconSvg('x',13)} Rechazar</button>`
               : ''}
-            <button type="button" class="btn-outline btn-xs" data-delete-reg="${escHtml(r.id)}">🗑️ Eliminar</button>
+            <button type="button" class="btn-outline btn-xs" data-delete-reg="${escHtml(r.id)}">${iconSvg('trash',13)} Eliminar</button>
           </div>
         </div>
       `;
@@ -3315,7 +3316,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         }
       });
-      showToast('✓ Cupo aprobado y confirmado oficialmente.');
+      showToast('Cupo aprobado y confirmado oficialmente.');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -3573,7 +3574,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="font-size:0.78rem;color:var(--text-secondary);">${escHtml(row.nicks.join(', '))}</td>
           <td><input type="number" class="score-pos-in" data-idx="${idx}" min="0" max="100" value="${row.position || ''}" placeholder="-" /></td>
           <td><input type="number" class="score-kills-in" data-idx="${idx}" min="0" max="99" value="${row.kills}" /></td>
-          <td class="cell-booyah font-mono">${Number(row.position) === 1 ? '👑 SÍ' : '-'}</td>
+          <td class="cell-booyah font-mono">${Number(row.position) === 1 ? `${iconSvg('crown',13)} SÍ` : '-'}</td>
           <td class="cell-ppts font-mono">${pts.placePts}</td>
           <td class="cell-kpts font-mono">${pts.killPts}</td>
           <td class="cell-tpts font-mono text-neon"><strong>${pts.total}</strong></td>
@@ -3586,7 +3587,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const tr = tbody.querySelector(`tr[data-score-row="${idx}"]`);
       if (!row || !tr) return;
       const pts = calcRowPoints(row.position, row.kills, t.scoringConfig);
-      tr.querySelector('.cell-booyah').textContent = Number(row.position) === 1 ? '👑 SÍ' : '-';
+      tr.querySelector('.cell-booyah').innerHTML = Number(row.position) === 1 ? `${iconSvg('crown',13)} SÍ` : '-';
       tr.querySelector('.cell-ppts').textContent = pts.placePts;
       tr.querySelector('.cell-kpts').textContent = pts.killPts;
       tr.querySelector('.cell-tpts').innerHTML = `<strong>${pts.total}</strong>`;
@@ -3986,6 +3987,52 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.closePath();
   }
 
+  function drawCanvasTrophy(ctx, x, y, color, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.12)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-13, -14); ctx.lineTo(13, -14); ctx.lineTo(11, 1);
+    ctx.quadraticCurveTo(0, 15, -11, 1); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-13, -10); ctx.lineTo(-21, -10); ctx.lineTo(-21, -3);
+    ctx.quadraticCurveTo(-20, 7, -9, 7);
+    ctx.moveTo(13, -10); ctx.lineTo(21, -10); ctx.lineTo(21, -3);
+    ctx.quadraticCurveTo(20, 7, 9, 7);
+    ctx.moveTo(0, 15); ctx.lineTo(0, 23); ctx.moveTo(-9, 24); ctx.lineTo(9, 24);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCanvasMedal(ctx, x, y, color, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, -23); ctx.lineTo(-4, -8); ctx.lineTo(0, -12);
+    ctx.lineTo(4, -8); ctx.lineTo(12, -23);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 3, 13, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -3); ctx.lineTo(0, 9);
+    ctx.moveTo(-6, 3); ctx.lineTo(6, 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   async function renderResultsFlyerCanvas(tournament) {
     const canvas = document.getElementById('results-flyer-canvas');
     if (!canvas || !tournament) return;
@@ -4060,9 +4107,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Tarjetas Podio Top 3
     const podiumColors = [
-      { bg: 'rgba(250, 204, 21, 0.15)', border: '#facc15', accent: '#facc15', label: '👑 1° CAMPEÓN' },
-      { bg: 'rgba(203, 213, 225, 0.11)', border: '#cbd5e1', accent: '#cbd5e1', label: '🥈 2° LUGAR' },
-      { bg: 'rgba(251, 146, 60, 0.12)', border: '#fb923c', accent: '#fb923c', label: '🥉 3° LUGAR' }
+      { bg: 'rgba(250, 204, 21, 0.15)', border: '#facc15', accent: '#facc15', label: '1° CAMPEÓN' },
+      { bg: 'rgba(203, 213, 225, 0.11)', border: '#cbd5e1', accent: '#cbd5e1', label: '2° LUGAR' },
+      { bg: 'rgba(251, 146, 60, 0.12)', border: '#fb923c', accent: '#fb923c', label: '3° LUGAR' }
     ];
 
     const cardW = 308;
@@ -4086,6 +4133,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillStyle = st.accent;
       ctx.font = '800 20px "Oxanium", sans-serif';
       ctx.fillText(st.label, cx + 20, cy + 38);
+      if (i === 0) drawCanvasTrophy(ctx, cx + cardW - 40, cy + 48, st.accent, 0.82);
+      else drawCanvasMedal(ctx, cx + cardW - 40, cy + 54, st.accent, 0.9);
 
       const tName = row
         ? `${row.teamTag ? `[${row.teamTag}] ` : ''}${row.teamName}`.slice(0, 19)
