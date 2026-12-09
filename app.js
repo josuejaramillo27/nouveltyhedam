@@ -1303,20 +1303,9 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
     } else if (tab === 'rules') {
-      const lines = String(t.rules || DEFAULT_FF_RULES)
-        .split(/\r?\n/)
-        .map(l => l.replace(/^[\-\*•\d.)\s]+/, '').trim())
-        .filter(Boolean);
-
+      const rulesText = String(t.rules || DEFAULT_FF_RULES).trim();
       body.innerHTML = `
-        <ul class="rules-list">
-          ${lines.map((line, i) => `
-            <li>
-              <span class="rule-bullet font-mono">${String(i + 1).padStart(2, '0')} ${iconSvg('check',12)}</span>
-              <span>${escHtml(line)}</span>
-            </li>
-          `).join('')}
-        </ul>
+        <div class="rules-single-block">${escHtml(rulesText)}</div>
       `;
     } else if (tab === 'participants') {
       if (state.detailParticipants.length === 0) {
@@ -1645,6 +1634,16 @@ document.addEventListener('DOMContentLoaded', () => {
       paySection?.classList.remove('view-hidden');
       document.getElementById('reg-fee-display').textContent = formatMoney(fee, t.currency);
       populatePaymentMethodsSelector();
+      const waBox = document.getElementById('reg-wa-receipt-box');
+      const waLink = document.getElementById('reg-wa-receipt-link');
+      if (waBox && waLink) {
+        if (state.config.whatsappGroupUrl) {
+          waLink.href = state.config.whatsappGroupUrl;
+          waBox.classList.remove('view-hidden');
+        } else {
+          waBox.classList.add('view-hidden');
+        }
+      }
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<span>Sube tu comprobante para validar cupo</span>`;
