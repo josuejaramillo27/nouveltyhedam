@@ -609,6 +609,31 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('prof-nick'),
     document.getElementById('prof-nick-suggestion')
   );
+  bindUidNickLookup(
+    document.getElementById('mreg-cap-uid'),
+    document.getElementById('mreg-cap-nick'),
+    document.getElementById('mreg-cap-nick-suggestion')
+  );
+
+  const manualExtraBox = document.getElementById('mreg-extra-players-container');
+  manualExtraBox?.addEventListener('focusout', event => {
+    const uidInput = event.target;
+    if (!uidInput?.classList?.contains('extra-p-uid')) return;
+    const card = uidInput.closest('[data-extra-player]');
+    void suggestNickForUid(
+      uidInput.value,
+      card?.querySelector('.extra-p-nick'),
+      card?.querySelector('.extra-p-nick-suggestion')
+    );
+  });
+  manualExtraBox?.addEventListener('input', event => {
+    const nickInput = event.target;
+    if (nickInput?.classList?.contains('extra-p-nick') &&
+        nickInput.dataset.uidAuto === '1' &&
+        nickInput.value !== nickInput.dataset.uidSuggested) {
+      nickInput.dataset.uidAuto = '0';
+    }
+  });
 
   const extraRosterBox = document.getElementById('reg-extra-players-container');
   extraRosterBox?.addEventListener('focusout', event => {
@@ -3405,66 +3430,201 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Agregar Equipo Manualmente (Admin)
+  // Agregar Equipo / Jugador Manualmente (Admin) — Misma estructura que inscripción pública según modalidad
+  function syncManualModalByTournament() {
+    const tId = document.getElementById('mreg-tournament')?.value;
+    const t = state.tournaments.find(x => x.id === tId) || state.tournaments[0];
+    const mode = t?.mode || 'Escuadra';
+    const isSolo = mode === 'Solo';
+    const isDuo = mode === 'Dúo';
+    const isSquad = mode === 'Escuadra' || mode === 'Duelo de Escuadras';
+
+    const teamNameWrap = document.getElementById('mreg-team-name-wrap');
+    const teamNameInput = document.getElementById('mreg-team-name');
+    const teamTagWrap = document.getElementById('mreg-team-tag-wrap');
+    const teamTagInput = document.getElementById('mreg-team-tag');
+    const teamTagLabel = document.getElementById('mreg-team-tag-label');
+    const capRoleBadge = document.getElementById('mreg-captain-role-badge');
+    const extraContainer = document.getElementById('mreg-extra-players-container');
+
+    if (isSolo) {
+      teamNameWrap?.classList.add('view-hidden');
+      teamTagWrap?.classList.add('view-hidden');
+      if (teamNameInput) { teamNameInput.required = false; teamNameInput.value = ''; }
+      if (teamTagInput) { teamTagInput.required = false; teamTagInput.value = ''; }
+      if (capRoleBadge) capRoleBadge.textContent = 'DATOS DEL JUGADOR (SOLO)';
+    } else {
+      teamNameWrap?.classList.remove('view-hidden');
+      teamTagWrap?.classList.remove('view-hidden');
+      if (teamNameInput) teamNameInput.required = false;
+      if (teamTagInput) teamTagInput.required = true;
+      if (teamTagLabel) teamTagLabel.textContent = 'Tag del Equipo (2-5 letras) *';
+      if (capRoleBadge) capRoleBadge.textContent = 'CAPITÁN (JUGADOR 1)';
+    }
+
+    if (extraContainer) {
+      if (isDuo) {
+        extraContainer.innerHTML = buildExtraPlayerCardHtml(2, 'JUGADOR 2 (TITULAR)', true);
+      } else if (isSquad) {
+        extraContainer.innerHTML = [
+          buildExtraPlayerCardHtml(2, 'JUGADOR 2 (TITULAR)', true),
+          buildExtraPlayerCardHtml(3, 'JUGADOR 3 (TITULAR)', true),
+          buildExtraPlayerCardHtml(4, 'JUGADOR 4 (TITULAR)', true),
+          buildExtraPlayerCardHtml(5, 'JUGADOR 5 (SUPLENTE OPCIONAL)', false)
+        ].join('');
+      } else {
+        extraContainer.innerHTML = '';
+      }
+    }
+  }
+
+  document.getElementById('mreg-tournament')?.addEventListener('change', syncManualModalByTournament);
+
   document.getElementById('admin-add-manual-team-btn')?.addEventListener('click', () => {
     populateAdminTournamentDropdowns();
+    document.getElementById('mreg-form-error')?.classList.add('view-hidden');
+    document.getElementById('mreg-team-name').value = '';
+    document.getElementById('mreg-team-tag').value = '';
+    document.getElementById('mreg-cap-uid').value = '';
+    document.getElementById('mreg-cap-nick').value = '';
+    document.getElementById('mreg-whatsapp').value = '';
+    document.getElementById('mreg-country').value = 'Perú';
+    syncManualModalByTournament();
     openModal('admin-manual-reg-modal');
   });
 
   document.getElementById('admin-manual-reg-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!firestoreDb || !state.adminUser) return;
-    const tId = document.getElementById('mreg-tournament').value;
+    const errBox = document.getElementById('mreg-form-error');
+    const submitBtn = document.getElementById('mreg-submit-btn');
+    errBox?.classList.add('view-hidden');
+
+    const showManualError = msg => {
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.classList.remove('view-hidden');
+      }
+      showToast(msg, true);
+    };
+
+    if (!firestoreDb || !state.adminUser) return showManualError('Sin conexión con Cloud Firestore.');
+
+    const tId = document.getElementById('mreg-tournament')?.value;
     const t = state.tournaments.find(x => x.id === tId);
-    if (!t) return;
+    if (!t) return showManualError('Selecciona un torneo válido.');
 
-    const teamName = document.getElementById('mreg-team-name').value.trim();
-    const teamTag = document.getElementById('mreg-team-tag').value.trim().toUpperCase();
-    const capUid = document.getElementById('mreg-cap-uid').value.trim();
-    const capNick = document.getElementById('mreg-cap-nick').value.trim();
-    const extraNicksRaw = document.getElementById('mreg-extra-nicks').value.trim();
-    const whatsapp = document.getElementById('mreg-whatsapp').value.trim();
+    const capUid = String(document.getElementById('mreg-cap-uid')?.value || '').trim();
+    const capNick = String(document.getElementById('mreg-cap-nick')?.value || '').trim();
+    const whatsapp = String(document.getElementById('mreg-whatsapp')?.value || '').trim();
+    const country = String(document.getElementById('mreg-country')?.value || t.region || 'Perú').trim();
 
-    const players = [{ uid: capUid, nick: capNick, role: 'capitan' }];
-    if (extraNicksRaw) {
-      extraNicksRaw.split(',').map(s => s.trim()).filter(Boolean).forEach((n, idx) => {
-        players.push({ uid: `${capUid}_P${idx + 2}`, nick: n, role: 'titular' });
+    if (!/^[0-9]{5,15}$/.test(capUid)) {
+      return showManualError('El UID del Jugador / Capitán debe tener entre 5 y 15 dígitos numéricos.');
+    }
+    if (!capNick) return showManualError('Ingresa el Nick en Free Fire.');
+
+    const isSolo = t.mode === 'Solo';
+    const isDuo = t.mode === 'Dúo';
+    const rawTeamName = String(document.getElementById('mreg-team-name')?.value || '').trim();
+    const teamTag = isSolo ? '' : String(document.getElementById('mreg-team-tag')?.value || '').trim().toUpperCase();
+
+    if (!isSolo && !teamTag) {
+      return showManualError('Ingresa el Tag del equipo (2-5 letras).');
+    }
+
+    const players = [{ uid: capUid, nick: capNick, role: isSolo ? 'titular' : 'capitan' }];
+
+    const extraCards = Array.from(document.querySelectorAll('#mreg-extra-players-container [data-extra-player]'));
+    for (const card of extraCards) {
+      const num = card.getAttribute('data-extra-player');
+      const req = card.getAttribute('data-required') === '1';
+      const pUid = String(card.querySelector('.extra-p-uid')?.value || '').trim();
+      const pNick = String(card.querySelector('.extra-p-nick')?.value || '').trim();
+
+      if (!req && !pUid && !pNick) continue;
+      if (!pUid || !pNick) {
+        return showManualError(`Completa tanto el UID como el Nick del Jugador ${num}.`);
+      }
+      if (!/^[0-9]{5,15}$/.test(pUid)) {
+        return showManualError(`El UID del Jugador ${num} debe tener entre 5 y 15 dígitos numéricos.`);
+      }
+      players.push({
+        uid: pUid,
+        nick: pNick,
+        role: Number(num) === 5 ? 'suplente' : 'titular'
       });
     }
 
-    const nowIso = new Date().toISOString();
-    const frozenManualRoster = players.map(player => ({
-      uid: String(player.uid),
-      nick: String(player.nick),
-      role: player.role
-    }));
+    const playerUids = players.map(p => p.uid);
+    if (new Set(playerUids).size !== playerUids.length) {
+      return showManualError('No puedes repetir el mismo UID dentro del mismo registro.');
+    }
+
     try {
+      if (submitBtn) submitBtn.disabled = true;
+
+      const existingSnap = await firestoreDb.collection('registrations')
+        .where('tournamentId', '==', t.id)
+        .get();
+
+      for (const doc of existingSnap.docs) {
+        const r = doc.data() || {};
+        if (r.status === 'rechazado') continue;
+        const rUids = Array.isArray(r.playerUids) ? r.playerUids : [];
+        const conflictUid = playerUids.find(u => rUids.includes(u));
+        if (conflictUid) {
+          const conflictPlayer = players.find(p => p.uid === conflictUid);
+          throw new Error(`El jugador ${conflictPlayer?.nick || ''} (UID: ${conflictUid}) ya está inscrito en este torneo.`);
+        }
+      }
+
+      const nowIso = new Date().toISOString();
       const regRef = firestoreDb.collection('registrations').doc();
       const tRef = firestoreDb.collection('tournaments').doc(t.id);
+      let finalTeamName = capNick;
 
       await firestoreDb.runTransaction(async tx => {
         const tSnap = await tx.get(tRef);
+        if (!tSnap.exists) throw new Error('El torneo ya no existe.');
         const tData = tSnap.data() || {};
-        const nextConf = Math.max(0, Number(tData.confirmedCount || 0)) + 1;
+
+        const currConf = Math.max(0, Number(tData.confirmedCount || 0));
+        const maxSlots = Math.max(1, Number(tData.maxSlots || 12));
+        if (currConf >= maxSlots) {
+          throw new Error('Este torneo ya alcanzó su límite de cupos confirmados.');
+        }
+
+        const registrationOrdinal = Math.max(Number(tData.registrationSequence || 0), existingSnap.size) + 1;
+        finalTeamName = isSolo
+          ? capNick
+          : (rawTeamName || (isDuo ? `DÚO #${registrationOrdinal}` : `ESCUADRA #${registrationOrdinal}`));
+
+        const frozenRoster = players.map(player => ({
+          uid: String(player.uid),
+          nick: String(player.nick),
+          role: player.role
+        }));
+
         tx.set(regRef, {
           tournamentId: t.id,
-          tournamentTitle: t.title,
-          mode: t.mode,
-          region: t.region,
-          teamName,
+          tournamentTitle: tData.title || t.title,
+          mode: tData.mode || t.mode,
+          region: tData.region || t.region,
+          teamName: finalTeamName,
+          teamNameAutoAssigned: !isSolo && !rawTeamName,
           teamTag,
           captainName: capNick,
           captainUid: capUid,
           captainWhatsapp: whatsapp,
-          country: 'Perú',
-          players: frozenManualRoster,
-          rosterSnapshot: frozenManualRoster,
+          country,
+          players: frozenRoster,
+          rosterSnapshot: frozenRoster,
           rosterLocked: true,
           rosterLockedAt: nowIso,
-          playerUids: players.map(p => p.uid),
+          playerUids,
           paymentMethodUsed: 'Registro Manual Admin',
-          entryFeePaid: Number(t.entryFee || 0),
-          currency: t.currency || 'S/',
+          entryFeePaid: Number(tData.entryFee || t.entryFee || 0),
+          currency: tData.currency || t.currency || 'S/',
           status: 'confirmado',
           receiptPreviewUrl: '',
           ocrData: null,
@@ -3473,20 +3633,25 @@ document.addEventListener('DOMContentLoaded', () => {
           verifiedAt: nowIso,
           verifiedBy: 'admin'
         });
+
+        const nextConf = currConf + 1;
+        const nextStatus = (tData.status === 'abierto' && nextConf >= maxSlots) ? 'lleno' : (tData.status || 'abierto');
         tx.update(tRef, {
           confirmedCount: nextConf,
-          registrationSequence: Number(tData.registrationSequence || 0) + 1
+          status: nextStatus,
+          registrationSequence: registrationOrdinal
         });
       });
 
       closeModal('admin-manual-reg-modal');
       e.target.reset();
-      showToast('Equipo agregado manualmente al torneo.');
+      showToast(`Cupo manual confirmado: ${finalTeamName}.`);
     } catch (err) {
-      showToast(err.message, true);
+      showManualError(err.message || 'No se pudo registrar manualmente.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
-
   // ================= 16. ADMIN TAB 4: PUNTAJES EN VIVO + IA GEMINI / TESSERACT + FLYER 1080x1350 =================
   document.getElementById('score-tournament-select')?.addEventListener('change', () => {
     renderAdminScoresPane(true);
