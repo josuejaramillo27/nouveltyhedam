@@ -1086,35 +1086,49 @@
           <label for="mreg-tournament">Torneo *</label>
           <select id="mreg-tournament" class="input-field" required></select>
         </div>
-        <div class="form-grid-2">
-          <div class="form-field">
-            <label for="mreg-team-name">Nombre Equipo / Jugador *</label>
-            <input type="text" id="mreg-team-name" class="input-field" placeholder="Ej: ECLIPSE GAMING" required />
+
+        <div id="mreg-team-fields" class="form-grid-2">
+          <div class="form-field" id="mreg-team-name-wrap">
+            <label for="mreg-team-name">Nombre del Equipo / Clan (Opcional)</label>
+            <input type="text" id="mreg-team-name" class="input-field" placeholder="Ej: TEAM GOX" />
           </div>
-          <div class="form-field">
-            <label for="mreg-team-tag">Tag</label>
-            <input type="text" id="mreg-team-tag" class="input-field font-mono" maxlength="6" placeholder="ECL" />
-          </div>
-        </div>
-        <div class="form-grid-2">
-          <div class="form-field">
-            <label for="mreg-cap-uid">UID Capitán *</label>
-            <input type="text" id="mreg-cap-uid" class="input-field font-mono" placeholder="192837465" required />
-          </div>
-          <div class="form-field">
-            <label for="mreg-cap-nick">Nick Capitán *</label>
-            <input type="text" id="mreg-cap-nick" class="input-field" placeholder="ECL•LIDER" required />
+          <div class="form-field" id="mreg-team-tag-wrap">
+            <label for="mreg-team-tag" id="mreg-team-tag-label">Tag del Equipo (2-5 letras) *</label>
+            <input type="text" id="mreg-team-tag" class="input-field font-mono" maxlength="6" placeholder="Ej: GOX" />
           </div>
         </div>
-        <div class="form-field">
-          <label for="mreg-extra-nicks">Otros Nicks del Equipo (separados por coma, opcional)</label>
-          <input type="text" id="mreg-extra-nicks" class="input-field" placeholder="ECL•RUSHER, ECL•SNIPER, ECL•SOPORTE" />
+
+        <div class="roster-card">
+          <div class="roster-card-head">
+            <span class="badge badge-neon" id="mreg-captain-role-badge">CAPITÁN (JUGADOR 1)</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="mreg-cap-uid">UID Free Fire *</label>
+              <input type="text" id="mreg-cap-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
+            </div>
+            <div class="form-field">
+              <label for="mreg-cap-nick">Nick en Free Fire *</label>
+              <input type="text" id="mreg-cap-nick" class="input-field" placeholder="Ej: GOX•CAPITAN" required />
+              <small id="mreg-cap-nick-suggestion" class="uid-lookup-hint" aria-live="polite"></small>
+            </div>
+            <div class="form-field">
+              <label for="mreg-whatsapp">WhatsApp de Contacto (Opcional)</label>
+              <input type="tel" id="mreg-whatsapp" class="input-field font-mono" placeholder="+51 987654321" />
+            </div>
+            <div class="form-field">
+              <label for="mreg-country">País / Región</label>
+              <input type="text" id="mreg-country" class="input-field" placeholder="Perú" value="Perú" />
+            </div>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="mreg-whatsapp">WhatsApp (Opcional)</label>
-          <input type="tel" id="mreg-whatsapp" class="input-field font-mono" placeholder="+51 999888777" />
-        </div>
-        <button type="submit" class="btn-primary w-full">Confirmar Cupo Manualmente</button>
+
+        <!-- Jugadores dinámicos según la modalidad del torneo seleccionado -->
+        <div id="mreg-extra-players-container" class="stack-form"></div>
+
+        <div id="mreg-form-error" class="alert-box alert-red view-hidden"></div>
+
+        <button type="submit" id="mreg-submit-btn" class="btn-primary w-full">Confirmar Cupo Manualmente</button>
       </form>
     </div>
   </div>
