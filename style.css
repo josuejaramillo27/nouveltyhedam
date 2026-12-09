@@ -2421,3 +2421,19 @@ html[data-theme="light"] .placement-cell input {
     flex-basis: 100%;
   }
 }
+
+.t-countdown {
+  display: none !important;
+}
+
+.rules-single-block {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-main);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
