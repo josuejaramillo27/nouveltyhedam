@@ -17,15 +17,15 @@ messaging.onBackgroundMessage((payload) => {
   const notificationTitle = payload?.notification?.title || 'GOXCUP Esports';
   const notificationOptions = {
     body: payload?.notification?.body || 'Nueva actualización oficial en GOXCUP.',
-    icon: 'goxcup_logoo.jpeg',
-    badge: 'goxcup_logoo.jpeg',
+    icon: './assets/goxcup-icon-512.png',
+    badge: './assets/goxcup-icon-512.png',
     data: { url: './index.html' }
   };
   self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 // 3. Caché Oficial PWA de GOXCUP
-const CACHE_NAME = 'goxcup-cache-v1';
+const CACHE_NAME = 'goxcup-cache-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -33,7 +33,8 @@ const ASSETS_TO_CACHE = [
   './ocr-comprobantes.js',
   './app.js',
   './manifest.json',
-  './goxcup_logoo.jpeg'
+  './goxcup_logoo.jpeg',
+  './assets/goxcup-icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

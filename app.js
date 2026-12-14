@@ -2790,6 +2790,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tf-prize-pool').value = '';
     document.getElementById('tf-rules').value = DEFAULT_FF_RULES;
     document.getElementById('tf-pinned').checked = false;
+    const notifyPushEl = document.getElementById('tf-notify-push');
+    if (notifyPushEl) notifyPushEl.checked = true;
+    document.getElementById('tf-notify-push-wrap')?.classList.remove('view-hidden');
 
     state.adminPrizesDraft = [
       { place: '1er Lugar', prize: 'S/ 150.00' },
@@ -2874,9 +2877,14 @@ document.addEventListener('DOMContentLoaded', () => {
       payload.leaderboard = computeTournamentLeaderboard(existingTournament.rounds, payload.scoringConfig, confirmedRegs);
     }
 
+    const shouldNotifyPush = !existingId && Boolean(document.getElementById('tf-notify-push')?.checked);
+    const submitBtn = document.getElementById('tf-submit-btn');
+
     try {
+      if (submitBtn) submitBtn.disabled = true;
       if (existingId) {
         await firestoreDb.collection('tournaments').doc(existingId).set(payload, { merge: true });
+        resetTournamentForm();
         showToast('Torneo actualizado correctamente.');
       } else {
         await firestoreDb.collection('tournaments').add({
@@ -2889,11 +2897,28 @@ document.addEventListener('DOMContentLoaded', () => {
           statsApplied: false,
           createdAt: new Date().toISOString()
         });
-        showToast('¡Nuevo torneo publicado en GOXCUP!');
+        resetTournamentForm();
+
+        if (shouldNotifyPush) {
+          const feeSummary = payload.entryFee > 0
+            ? `Inscripción ${formatMoney(payload.entryFee, payload.currency)}`
+            : 'Inscripción GRATIS';
+          const pushTitle = `¡NUEVO TORNEO EN GOXCUP! — ${payload.title}`;
+          const pushBody = `${payload.mode} (${payload.platform}) • ${payload.region} | Premio: ${payload.prizePoolText} | ${feeSummary}`;
+          try {
+            const pushRes = await sendRenderPushNotification(pushTitle, pushBody);
+            showToast(`¡Nuevo torneo publicado y Push enviado (${pushRes.enviados ?? 'OK'} dispositivos)!`);
+          } catch (pushErr) {
+            showToast(`Torneo publicado, pero falló el envío Push: ${pushErr.message}`, true);
+          }
+        } else {
+          showToast('¡Nuevo torneo publicado en GOXCUP!');
+        }
       }
-      resetTournamentForm();
     } catch (err) {
       showToast(`Error guardando torneo: ${err.message}`, true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -2918,6 +2943,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tf-prize-pool').value = t.prizePoolText || '';
     document.getElementById('tf-rules').value = t.rules || DEFAULT_FF_RULES;
     document.getElementById('tf-pinned').checked = Boolean(t.isPinned);
+    document.getElementById('tf-notify-push-wrap')?.classList.add('view-hidden');
 
     state.adminPrizesDraft = Array.isArray(t.prizesBreakdown) && t.prizesBreakdown.length
       ? t.prizesBreakdown.map(p => ({ place: p.place || '', prize: p.prize || '' }))

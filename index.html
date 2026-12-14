@@ -12,8 +12,9 @@
   <meta name="apple-mobile-web-app-title" content="GOXCUP" />
 
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="goxcup_logoo.jpeg" />
-  <link rel="icon" type="image/jpeg" href="goxcup_logoo.jpeg" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/goxcup-icon-512.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/goxcup-icon-512.png" />
+  <link rel="alternate icon" type="image/jpeg" href="goxcup_logoo.jpeg" />
 
   <!-- Google Fonts: Oxanium, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -589,6 +590,11 @@
                 <label class="checkbox-inline">
                   <input type="checkbox" id="tf-pinned" />
                   <span>Fijar este torneo en la parte superior del inicio</span>
+                </label>
+
+                <label class="checkbox-inline" id="tf-notify-push-wrap" for="tf-notify-push">
+                  <input type="checkbox" id="tf-notify-push" checked />
+                  <span>Enviar notificación Push a suscriptores al crear el torneo</span>
                 </label>
 
                 <button type="submit" id="tf-submit-btn" class="btn-primary w-full">

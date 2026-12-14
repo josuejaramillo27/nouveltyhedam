@@ -22,9 +22,9 @@
       "purpose": "any"
     },
     {
-      "src": "goxcup_logoo.jpeg",
+      "src": "assets/goxcup-icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
