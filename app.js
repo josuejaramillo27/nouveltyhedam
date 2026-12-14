@@ -130,11 +130,14 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     tournaments: [],
     playersRanking: [],
-    playerProfile: loadLocalProfile(),
+    playerAuthUser: null,
+    userDoc: null,
+    playerProfile: null,
     playerCloudStats: null,
     myRegistrations: [],
     adminUser: null,
     adminRegistrations: [],
+    pendingPostLoginAction: null,
     // Modal Detalle Torneo
     detailTournamentId: null,
     detailActiveSubtab: 'summary',
@@ -146,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentReceiptFile: null,
     isRunningOcr: false,
     // Listeners dinámicos
+    unsubUserDoc: null,
     unsubMyRegs: null,
     unsubMyPlayerDoc: null,
     unsubAdminRegs: null,
@@ -200,6 +204,9 @@ document.addEventListener('DOMContentLoaded', () => {
       star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l6.9-1L12 2Z"/>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
       externalLink: '<path d="M14 3h7v7M21 3l-9 9"/><path d="M10 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+      arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
       x: '<path d="m18 6-12 12M6 6l12 12"/>'
     };
     const body = shapes[name] || shapes.target;
@@ -285,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function getStatusBadgeHtml(status) {
     switch (status) {
       case 'en_curso':
-        return `<span class="badge badge-live">● EN CURSO</span>`;
+        return `<span class="badge badge-live"><svg class="ui-icon" width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg> EN CURSO</span>`;
       case 'lleno':
         return `<span class="badge badge-gold">CUPOS LLENOS</span>`;
       case 'finalizado':
@@ -427,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (deferredInstallPrompt) {
         await triggerPwaInstall();
       } else {
-        showToast('Usa el menú de tu navegador (⋮ o Compartir) -> "Instalar aplicación" o "Agregar a inicio".');
+        showToast('Usa el menú de tu navegador (tres puntos o Compartir) -> "Instalar aplicación" o "Agregar a inicio".');
       }
     });
   }
@@ -460,13 +467,24 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (token) {
-        await firestoreDb.collection('fcm_tokens').doc(token).set({
+        const authUid = String(state.playerAuthUser?.uid || '').trim();
+        const ffUid = String(state.playerProfile?.uid || state.userDoc?.ffUid || '').trim();
+        const playerNick = String(state.playerProfile?.nick || state.userDoc?.nick || '').trim();
+        const nowIso = new Date().toISOString();
+        const tokenPayload = {
           plataforma: navigator.platform || 'Web',
           app: 'GOXCUP',
-          uidJugador: state.playerProfile?.uid || '',
-          fechaRegistro: new Date().toISOString(),
-          ultimoUso: new Date().toISOString()
-        }, { merge: true });
+          ultimoUso: nowIso
+        };
+        if (authUid) tokenPayload.authUid = authUid;
+        if (ffUid) {
+          tokenPayload.ffUid = ffUid;
+          tokenPayload.uidJugador = ffUid;
+        }
+        if (playerNick) tokenPayload.nick = playerNick;
+        if (!silent) tokenPayload.fechaRegistro = nowIso;
+
+        await firestoreDb.collection('fcm_tokens').doc(token).set(tokenPayload, { merge: true });
 
         if (!silent) showToast('¡Notificaciones Push de GOXCUP activadas!');
         closeModal('notif-modal');
@@ -600,20 +618,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   bindUidNickLookup(
-    document.getElementById('reg-cap-uid'),
-    document.getElementById('reg-cap-nick'),
-    document.getElementById('reg-cap-nick-suggestion')
-  );
-  bindUidNickLookup(
     document.getElementById('prof-uid'),
     document.getElementById('prof-nick'),
     document.getElementById('prof-nick-suggestion')
+  );
+  bindUidNickLookup(
+    document.getElementById('gom-ff-uid'),
+    document.getElementById('gom-ff-nick'),
+    document.getElementById('gom-ff-nick-suggestion')
   );
   bindUidNickLookup(
     document.getElementById('mreg-cap-uid'),
     document.getElementById('mreg-cap-nick'),
     document.getElementById('mreg-cap-nick-suggestion')
   );
+
+  const savedTeamMembersBox = document.getElementById('st-members-container');
+  savedTeamMembersBox?.addEventListener('focusout', event => {
+    const uidInput = event.target;
+    if (!uidInput?.classList?.contains('st-p-uid')) return;
+    const card = uidInput.closest('[data-st-slot]');
+    void suggestNickForUid(
+      uidInput.value,
+      card?.querySelector('.st-p-nick'),
+      card?.querySelector('.st-p-hint')
+    );
+  });
+  savedTeamMembersBox?.addEventListener('input', event => {
+    const nickInput = event.target;
+    if (nickInput?.classList?.contains('st-p-nick') &&
+        nickInput.dataset.uidAuto === '1' &&
+        nickInput.value !== nickInput.dataset.uidSuggested) {
+      nickInput.dataset.uidAuto = '0';
+    }
+  });
 
   const manualExtraBox = document.getElementById('mreg-extra-players-container');
   manualExtraBox?.addEventListener('focusout', event => {
@@ -717,17 +755,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginView = document.getElementById('admin-login-view');
     const dashView = document.getElementById('admin-dashboard-view');
     const mobNav = document.querySelector('.mobile-bottom-nav');
+    const playerNote = document.getElementById('admin-player-session-note');
 
     if (isAdminHash()) {
       clientView?.classList.add('view-hidden');
       mobNav?.classList.add('view-hidden');
       if (state.adminUser) {
+        playerNote?.classList.add('view-hidden');
         loginView?.classList.add('view-hidden');
         dashView?.classList.remove('view-hidden');
         renderAdminAll();
       } else {
         dashView?.classList.add('view-hidden');
         loginView?.classList.remove('view-hidden');
+        if (playerNote) {
+          if (state.playerAuthUser) {
+            playerNote.innerHTML = `${iconSvg('lock', 14)} Sesión actual de jugador Google (<strong>${escHtml(state.playerAuthUser.email || state.playerAuthUser.displayName || 'Jugador')}</strong>). Esta sesión NO otorga acceso a <code>#admin</code>; autentícate con una cuenta oficial de administrador.`;
+            playerNote.classList.remove('view-hidden');
+          } else {
+            playerNote.classList.add('view-hidden');
+          }
+        }
       }
     } else {
       loginView?.classList.add('view-hidden');
@@ -771,20 +819,318 @@ document.addEventListener('DOMContentLoaded', () => {
     syncRouteView();
   });
 
-  // ================= 7. FIREBASE AUTHENTICATION PARA ADMIN & SECRETOS =================
+  // ================= 7. FIREBASE AUTHENTICATION: JUGADORES GOOGLE vs ADMIN SEPARADOS =================
+  const PENDING_AUTH_STORAGE_KEY = 'goxcup_pending_auth_action';
+
+  function setPendingPostLoginAction(actionObj) {
+    state.pendingPostLoginAction = actionObj || null;
+    try {
+      if (actionObj) sessionStorage.setItem(PENDING_AUTH_STORAGE_KEY, JSON.stringify(actionObj));
+      else sessionStorage.removeItem(PENDING_AUTH_STORAGE_KEY);
+    } catch (_) { }
+  }
+
+  function consumePendingPostLoginAction() {
+    let act = state.pendingPostLoginAction;
+    if (!act) {
+      try {
+        const raw = sessionStorage.getItem(PENDING_AUTH_STORAGE_KEY);
+        if (raw) act = JSON.parse(raw);
+      } catch (_) { }
+    }
+    setPendingPostLoginAction(null);
+    return act;
+  }
+
+  function syncFcmTokenIfGranted() {
+    if ('Notification' in window && Notification.permission === 'granted' && window.location.protocol.startsWith('http')) {
+      setTimeout(() => { void subscribeUserToFcm(true); }, 350);
+    }
+  }
+
+  function renderHeaderAuthUi() {
+    const loginBtn = document.getElementById('google-login-header-btn');
+    const playerPill = document.getElementById('header-player-pill');
+    const avatarImg = document.getElementById('header-player-avatar');
+    const nickSpan = document.getElementById('header-player-nick');
+    if (!loginBtn || !playerPill) return;
+
+    if (!state.playerAuthUser) {
+      loginBtn.classList.remove('view-hidden');
+      playerPill.classList.add('view-hidden');
+      return;
+    }
+
+    loginBtn.classList.add('view-hidden');
+    playerPill.classList.remove('view-hidden');
+
+    const avatarUrl = state.userDoc?.photoURL || state.playerAuthUser.photoURL || 'assets/goxcup-icon-512.png';
+    if (avatarImg) {
+      avatarImg.src = avatarUrl;
+      avatarImg.onerror = () => { avatarImg.src = 'assets/goxcup-icon-512.png'; };
+    }
+    const displayNick = state.playerProfile?.nick || state.userDoc?.nick ||
+      (state.playerAuthUser.displayName ? state.playerAuthUser.displayName.split(' ')[0] : 'Vincular UID');
+    if (nickSpan) nickSpan.textContent = displayNick;
+  }
+
+  function stopPlayerRealtimeListeners() {
+    if (state.unsubUserDoc) { state.unsubUserDoc(); state.unsubUserDoc = null; }
+    if (state.unsubMyRegs) { state.unsubMyRegs(); state.unsubMyRegs = null; }
+    if (state.unsubMyPlayerDoc) { state.unsubMyPlayerDoc(); state.unsubMyPlayerDoc = null; }
+  }
+
+  function openGoogleOnboardingModal(step = 'login') {
+    const badge = document.getElementById('gom-badge');
+    const title = document.getElementById('gom-title');
+    const loginStep = document.getElementById('gom-login-step');
+    const profForm = document.getElementById('gom-profile-form');
+    const errBox = document.getElementById('gom-error-box');
+    const userChip = document.getElementById('gom-user-chip');
+    errBox?.classList.add('view-hidden');
+
+    if (step === 'profile' && state.playerAuthUser) {
+      if (badge) badge.textContent = 'PASO ÚNICO • VINCULAR FREE FIRE';
+      if (title) title.textContent = 'Completa tu Perfil Competitivo';
+      loginStep?.classList.add('view-hidden');
+      profForm?.classList.remove('view-hidden');
+
+      const u = state.playerAuthUser;
+      const photo = u.photoURL || 'assets/goxcup-icon-512.png';
+      if (userChip) {
+        userChip.innerHTML = `
+          <div class="google-account-user">
+            <img src="${escHtml(photo)}" alt="Google" class="google-account-avatar" referrerpolicy="no-referrer" onerror="this.src='assets/goxcup-icon-512.png'" />
+            <div class="google-account-meta">
+              <strong>${escHtml(u.displayName || 'Jugador GOXCUP')}</strong>
+              <span>${escHtml(u.email || '')}</span>
+            </div>
+          </div>
+          <span class="badge badge-neon">Google</span>
+        `;
+      }
+
+      const legacy = loadLocalProfile();
+      const uidIn = document.getElementById('gom-ff-uid');
+      const nickIn = document.getElementById('gom-ff-nick');
+      const waIn = document.getElementById('gom-whatsapp');
+      const regIn = document.getElementById('gom-region');
+      const countryIn = document.getElementById('gom-country');
+      if (uidIn && !uidIn.value) uidIn.value = state.userDoc?.ffUid || legacy?.uid || '';
+      if (nickIn && !nickIn.value) nickIn.value = state.userDoc?.nick || legacy?.nick || '';
+      if (waIn && !waIn.value) waIn.value = state.userDoc?.whatsapp || legacy?.whatsapp || '';
+      if (regIn && (state.userDoc?.region || legacy?.region)) regIn.value = state.userDoc?.region || legacy?.region || 'Sudamérica';
+      if (countryIn && !countryIn.value) countryIn.value = state.userDoc?.country || legacy?.country || 'Perú';
+    } else {
+      if (badge) badge.textContent = 'ACCESO COMPETITIVO GOXCUP';
+      if (title) title.textContent = 'Inicia Sesión con Google';
+      profForm?.classList.add('view-hidden');
+      loginStep?.classList.remove('view-hidden');
+    }
+
+    openModal('google-onboarding-modal');
+  }
+
+  async function signInPlayerWithGoogle(pendingAction = null) {
+    if (!firebaseAuth) {
+      showToast('Firebase Authentication no está disponible.', true);
+      return;
+    }
+    if (pendingAction) setPendingPostLoginAction(pendingAction);
+
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    try {
+      await firebaseAuth.signInWithPopup(provider);
+      showToast('Sesión iniciada con Google.');
+    } catch (err) {
+      const code = String(err?.code || '');
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        await firebaseAuth.signInWithRedirect(provider);
+        return;
+      }
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
+      console.warn('[GOXCUP Google Auth] Error:', err);
+      showToast(`No se pudo iniciar sesión con Google: ${err.message || code}`, true);
+    }
+  }
+
+  async function signOutPlayerGoogle() {
+    if (!firebaseAuth) return;
+    stopPlayerRealtimeListeners();
+    state.playerAuthUser = null;
+    state.userDoc = null;
+    state.playerProfile = null;
+    state.myRegistrations = [];
+    state.playerCloudStats = null;
+    localStorage.removeItem(STORAGE_KEYS.PLAYER_PROFILE);
+    await firebaseAuth.signOut();
+    renderHeaderAuthUi();
+    renderMyTournamentsTab();
+    updateVaultLiveDot();
+    showToast('Sesión de jugador cerrada.');
+  }
+
+  document.getElementById('google-login-header-btn')?.addEventListener('click', () => {
+    void signInPlayerWithGoogle(null);
+  });
+
+  document.getElementById('header-player-pill')?.addEventListener('click', () => {
+    if (!state.playerAuthUser) {
+      void signInPlayerWithGoogle({ type: 'my-tournaments' });
+      return;
+    }
+    if (!state.playerProfile?.uid) {
+      openGoogleOnboardingModal('profile');
+      return;
+    }
+    switchPublicTab('my-tournaments');
+  });
+
+  document.getElementById('my-tournaments-google-btn')?.addEventListener('click', () => {
+    void signInPlayerWithGoogle({ type: 'my-tournaments' });
+  });
+
+  document.getElementById('gom-google-trigger-btn')?.addEventListener('click', () => {
+    void signInPlayerWithGoogle(state.pendingPostLoginAction);
+  });
+
+  function subscribeGoogleUserDoc(user) {
+    if (!firestoreDb || !user) return;
+    if (state.unsubUserDoc) { state.unsubUserDoc(); state.unsubUserDoc = null; }
+
+    const userRef = firestoreDb.collection('users').doc(user.uid);
+    let initialCheckDone = false;
+
+    state.unsubUserDoc = userRef.onSnapshot(snap => {
+      const prevFfUid = state.playerProfile?.uid || '';
+      if (snap.exists) {
+        const d = snap.data() || {};
+        state.userDoc = d;
+        const cleanFfUid = String(d.ffUid || '').trim();
+        if (cleanFfUid) {
+          state.playerProfile = {
+            uid: cleanFfUid,
+            nick: String(d.nick || user.displayName || '').trim(),
+            whatsapp: String(d.whatsapp || '').trim(),
+            region: String(d.region || 'Sudamérica').trim(),
+            country: String(d.country || 'Perú').trim()
+          };
+          localStorage.setItem(STORAGE_KEYS.PLAYER_PROFILE, JSON.stringify(state.playerProfile));
+          if (prevFfUid !== cleanFfUid || !state.unsubMyRegs) {
+            subscribePlayerRealtime(cleanFfUid);
+          }
+        } else {
+          state.playerProfile = null;
+        }
+      } else {
+        state.userDoc = {
+          email: user.email || '',
+          displayName: user.displayName || '',
+          photoURL: user.photoURL || '',
+          ffUid: '',
+          savedRoster: null
+        };
+        state.playerProfile = null;
+      }
+
+      renderHeaderAuthUi();
+      renderMyTournamentsTab();
+      syncFcmTokenIfGranted();
+
+      if (!state.playerProfile?.uid) {
+        if (!initialCheckDone && !isAdminHash()) {
+          openGoogleOnboardingModal('profile');
+        }
+      } else {
+        closeModal('google-onboarding-modal');
+        const pending = consumePendingPostLoginAction();
+        if (pending?.type === 'register' && pending.tournamentId) {
+          setTimeout(() => openRegistrationModal(pending.tournamentId), 120);
+        } else if (pending?.type === 'my-tournaments') {
+          switchPublicTab('my-tournaments');
+        }
+      }
+      initialCheckDone = true;
+    }, err => {
+      console.warn('[Firestore] users/{authUid}:', err.message);
+    });
+  }
+
+  async function evaluateIsAuthorizedAdmin(user) {
+    if (!user) return false;
+    try {
+      const tokenRes = await user.getIdTokenResult();
+      const provider = tokenRes?.signInProvider || '';
+      const hasAdminClaim = tokenRes?.claims?.admin === true;
+
+      // Una sesión iniciada con Google OAuth NUNCA concede acceso a #admin (salvo custom claim admin explícito)
+      if (provider === 'google.com' && !hasAdminClaim) {
+        return false;
+      }
+
+      if (provider === 'password' || hasAdminClaim) {
+        const allowedList = Array.isArray(state.config?.adminEmails)
+          ? state.config.adminEmails.map(e => String(e || '').trim().toLowerCase()).filter(Boolean)
+          : [];
+        if (allowedList.length > 0 && !allowedList.includes(String(user.email || '').trim().toLowerCase())) {
+          return false;
+        }
+        return true;
+      }
+    } catch (e) {
+      console.warn('[GOXCUP Auth] No se pudo verificar claims:', e.message);
+    }
+    return false;
+  }
+
   if (firebaseAuth) {
     firebaseAuth.onAuthStateChanged(async user => {
-      state.adminUser = user || null;
-      const emailPill = document.getElementById('admin-user-email');
-      if (emailPill) emailPill.textContent = user ? user.email : '';
+      if (!user) {
+        stopAdminListeners();
+        stopPlayerRealtimeListeners();
+        state.adminUser = null;
+        state.playerAuthUser = null;
+        state.userDoc = null;
+        state.playerProfile = null;
+        state.myRegistrations = [];
+        state.playerCloudStats = null;
+        state.adminSecrets = { provider: 'gemini', apiKey: '', endpointUrl: '' };
+        const emailPill = document.getElementById('admin-user-email');
+        if (emailPill) emailPill.textContent = '';
+        renderHeaderAuthUi();
+        renderMyTournamentsTab();
+        syncRouteView();
+        return;
+      }
 
-      if (user) {
+      const isAdmin = await evaluateIsAuthorizedAdmin(user);
+      if (isAdmin) {
+        // Sesión oficial de Administrador (#admin) por credenciales autorizadas
+        stopPlayerRealtimeListeners();
+        state.playerAuthUser = null;
+        state.userDoc = null;
+        state.adminUser = user;
+        const emailPill = document.getElementById('admin-user-email');
+        if (emailPill) emailPill.textContent = user.email || '';
         startAdminListeners();
         await loadAdminSecrets();
       } else {
+        // Sesión de Jugador con Google: cero privilegios sobre #admin
         stopAdminListeners();
+        state.adminUser = null;
         state.adminSecrets = { provider: 'gemini', apiKey: '', endpointUrl: '' };
+        const emailPill = document.getElementById('admin-user-email');
+        if (emailPill) emailPill.textContent = '';
+
+        state.playerAuthUser = user;
+        subscribeGoogleUserDoc(user);
       }
+
+      renderHeaderAuthUi();
       syncRouteView();
     });
   }
@@ -954,11 +1300,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderGlobalRanking();
       if (state.adminUser) renderAdminOverview();
     }, err => console.warn('[Firestore] players:', err.message));
-
-    // 4) Si el jugador ya tenía su UID vinculado localmente, escuchar sus inscripciones y stats
-    if (state.playerProfile?.uid) {
-      subscribePlayerRealtime(state.playerProfile.uid);
-    }
   }
 
   function subscribePlayerRealtime(uid) {
@@ -1573,9 +1914,105 @@ document.addEventListener('DOMContentLoaded', () => {
       .filter(m => m.active !== false && (m.bank || m.number || m.holder));
   }
 
+  function hasSavedRosterData(roster) {
+    if (!roster || typeof roster !== 'object') return false;
+    const hasMeta = Boolean(String(roster.teamName || '').trim() || String(roster.teamTag || '').trim());
+    const hasMembers = Array.isArray(roster.members) && roster.members.some(m => m && m.uid && m.nick);
+    return hasMeta || hasMembers;
+  }
+
+  function applySavedTeamToRegistrationModal(t) {
+    const sr = state.userDoc?.savedRoster;
+    if (!hasSavedRosterData(sr)) {
+      showToast('Aún no tienes un equipo guardado en "Mis Torneos".', true);
+      return;
+    }
+
+    const teamNameInput = document.getElementById('reg-team-name');
+    const teamTagInput = document.getElementById('reg-team-tag');
+    if (teamNameInput && sr.teamName) teamNameInput.value = sr.teamName;
+    if (teamTagInput && sr.teamTag) teamTagInput.value = String(sr.teamTag).toUpperCase();
+
+    const members = Array.isArray(sr.members) ? sr.members : [];
+    let filledCount = 0;
+    const cards = Array.from(document.querySelectorAll('#reg-extra-players-container [data-extra-player]'));
+    cards.forEach((card, idx) => {
+      const slotNum = Number(card.getAttribute('data-extra-player'));
+      const match = members.find(m => Number(m.slot) === slotNum) || members[idx];
+      if (match && match.uid && match.nick) {
+        const uIn = card.querySelector('.extra-p-uid');
+        const nIn = card.querySelector('.extra-p-nick');
+        const hintEl = card.querySelector('.extra-p-nick-suggestion');
+        if (uIn) uIn.value = String(match.uid).trim();
+        if (nIn) {
+          nIn.value = String(match.nick).trim();
+          nIn.dataset.uidAuto = '0';
+        }
+        if (hintEl) hintEl.textContent = '';
+        filledCount += 1;
+      }
+    });
+
+    const modeLabel = t?.mode === 'Dúo' ? 'Dúo' : 'Escuadra';
+    showToast(`Mi Equipo cargado (${filledCount} compañero${filledCount === 1 ? '' : 's'} para ${modeLabel}).`);
+  }
+
+  function renderRegModalSavedTeamQuickbar(t) {
+    const quickBar = document.getElementById('reg-saved-team-bar');
+    if (!quickBar) return;
+
+    const isSolo = t.mode === 'Solo';
+    if (isSolo) {
+      quickBar.classList.add('view-hidden');
+      quickBar.innerHTML = '';
+      return;
+    }
+
+    quickBar.classList.remove('view-hidden');
+    const sr = state.userDoc?.savedRoster;
+    if (hasSavedRosterData(sr)) {
+      const membersCount = Array.isArray(sr.members) ? sr.members.filter(m => m?.uid && m?.nick).length : 0;
+      const labelTeam = `${sr.teamTag ? `[${escHtml(sr.teamTag)}] ` : ''}${escHtml(sr.teamName || 'Equipo Habitual')}`;
+      quickBar.innerHTML = `
+        <div class="saved-team-quickbar-info">
+          <span class="badge badge-neon">${iconSvg('users', 13)} MI EQUIPO GUARDADO</span>
+          <span><strong>${labelTeam}</strong> (${membersCount} compañero${membersCount === 1 ? '' : 's'} registrado${membersCount === 1 ? '' : 's'})</span>
+        </div>
+        <button type="button" class="btn-primary btn-xs" id="reg-load-saved-team-btn">
+          ${iconSvg('check', 14)}
+          <span>Cargar Mi Equipo Guardado</span>
+        </button>
+      `;
+      quickBar.querySelector('#reg-load-saved-team-btn')?.addEventListener('click', () => {
+        applySavedTeamToRegistrationModal(t);
+      });
+    } else {
+      quickBar.innerHTML = `
+        <div class="saved-team-quickbar-info">
+          <span class="badge">${iconSvg('users', 13)} PLANTILLA 1-CLIC</span>
+          <span style="color:var(--text-secondary);font-size:0.8rem;">Deja marcada la casilla inferior para guardar este equipo y cargarlo en 1 clic en próximos torneos.</span>
+        </div>
+      `;
+    }
+  }
+
   function openRegistrationModal(tournamentId) {
     const t = state.tournaments.find(x => x.id === tournamentId);
     if (!t) return;
+
+    // 1) Exigir inicio de sesión con Google antes de abrir inscripción
+    if (!state.playerAuthUser) {
+      setPendingPostLoginAction({ type: 'register', tournamentId });
+      openGoogleOnboardingModal('login');
+      return;
+    }
+
+    // 2) Exigir perfil Free Fire vinculado (UID único) antes de inscribirse
+    if (!state.playerProfile?.uid) {
+      setPendingPostLoginAction({ type: 'register', tournamentId });
+      openGoogleOnboardingModal('profile');
+      return;
+    }
 
     state.regModalTournamentId = tournamentId;
     state.currentOcrResult = null;
@@ -1596,36 +2033,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const teamTagInput = document.getElementById('reg-team-tag');
     const teamTagLabel = document.getElementById('reg-team-tag-label');
     const capRoleBadge = document.getElementById('reg-captain-role-badge');
+    const saveRosterWrap = document.getElementById('reg-save-roster-wrap');
+    const saveRosterChk = document.getElementById('reg-save-roster-chk');
 
     if (isSolo) {
       teamNameWrap?.classList.add('view-hidden');
+      saveRosterWrap?.classList.add('view-hidden');
       if (teamNameInput) { teamNameInput.required = false; teamNameInput.value = ''; }
       if (teamTagInput) { teamTagInput.required = false; teamTagInput.value = ''; }
       if (teamTagLabel) teamTagLabel.textContent = 'Tag de Clan (Opcional)';
       if (capRoleBadge) capRoleBadge.textContent = 'DATOS DEL JUGADOR (SOLO)';
     } else {
       teamNameWrap?.classList.remove('view-hidden');
+      saveRosterWrap?.classList.remove('view-hidden');
+      if (saveRosterChk) saveRosterChk.checked = true;
       if (teamNameInput) { teamNameInput.required = false; teamNameInput.value = ''; }
       if (teamTagInput) { teamTagInput.required = true; teamTagInput.value = ''; }
       if (teamTagLabel) teamTagLabel.textContent = 'Tag del Equipo (2-5 letras) *';
       if (capRoleBadge) capRoleBadge.textContent = 'CAPITÁN (JUGADOR 1)';
     }
 
-    // Autocompletar Capitán si el usuario ya vinculó su perfil
+    // Autocompletar Capitán desde perfil de Google vinculado y bloquear edición del UID
     const autofillNotice = document.getElementById('reg-autofill-notice');
-    if (state.playerProfile?.uid) {
-      document.getElementById('reg-cap-uid').value = state.playerProfile.uid || '';
-      document.getElementById('reg-cap-nick').value = state.playerProfile.nick || '';
-      document.getElementById('reg-cap-whatsapp').value = state.playerProfile.whatsapp || '';
-      document.getElementById('reg-cap-country').value = state.playerProfile.country || state.playerProfile.region || 'Perú';
-      autofillNotice?.classList.remove('view-hidden');
-    } else {
-      document.getElementById('reg-cap-uid').value = '';
-      document.getElementById('reg-cap-nick').value = '';
-      document.getElementById('reg-cap-whatsapp').value = '';
-      document.getElementById('reg-cap-country').value = 'Perú';
-      autofillNotice?.classList.add('view-hidden');
+    const capUidInput = document.getElementById('reg-cap-uid');
+    if (capUidInput) {
+      capUidInput.value = state.playerProfile.uid || '';
+      capUidInput.readOnly = true;
+      capUidInput.setAttribute('readonly', 'readonly');
+      capUidInput.classList.add('input-locked');
     }
+    document.getElementById('reg-cap-nick').value = state.playerProfile.nick || '';
+    document.getElementById('reg-cap-whatsapp').value = state.playerProfile.whatsapp || '';
+    document.getElementById('reg-cap-country').value = state.playerProfile.country || state.playerProfile.region || 'Perú';
+    autofillNotice?.classList.remove('view-hidden');
 
     // Renderizar campos extra de jugadores según Dúo o Escuadra
     const extraContainer = document.getElementById('reg-extra-players-container');
@@ -1643,6 +2083,8 @@ document.addEventListener('DOMContentLoaded', () => {
         extraContainer.innerHTML = '';
       }
     }
+
+    renderRegModalSavedTeamQuickbar(t);
 
     // Configurar paso de Pago + OCR si entryFee > 0
     const fee = Number(t.entryFee || 0);
@@ -1948,10 +2390,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!firestoreDb) return showRegError('Sin conexión con Cloud Firestore.');
     if (state.isRunningOcr) return showRegError('Espera a que termine el análisis OCR del comprobante.');
 
+    if (!state.playerAuthUser) {
+      closeModal('registration-modal');
+      setPendingPostLoginAction({ type: 'register', tournamentId: state.regModalTournamentId });
+      openGoogleOnboardingModal('login');
+      return;
+    }
+    if (!state.playerProfile?.uid) {
+      closeModal('registration-modal');
+      setPendingPostLoginAction({ type: 'register', tournamentId: state.regModalTournamentId });
+      openGoogleOnboardingModal('profile');
+      return;
+    }
+
     const t = state.tournaments.find(x => x.id === state.regModalTournamentId);
     if (!t) return showRegError('Torneo no encontrado.');
 
-    const capUid = String(document.getElementById('reg-cap-uid')?.value || '').trim();
+    // Candado anti-suplantación: el UID del Capitán proviene siempre del perfil Google vinculado
+    const capUid = String(state.playerProfile.uid || '').trim();
+    const capUidDom = document.getElementById('reg-cap-uid');
+    if (capUidDom) capUidDom.value = capUid;
     const capNick = String(document.getElementById('reg-cap-nick')?.value || '').trim();
     const capWhatsapp = String(document.getElementById('reg-cap-whatsapp')?.value || '').trim();
     const country = String(document.getElementById('reg-cap-country')?.value || 'Perú').trim();
@@ -1972,6 +2430,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isSolo && !teamTag) return showRegError('Ingresa el Tag de tu Equipo (2-5 letras).');
 
     const players = [{ uid: capUid, nick: capNick, role: 'capitan' }];
+    const extraMembersForTemplate = [];
 
     const extraCards = Array.from(document.querySelectorAll('#reg-extra-players-container [data-extra-player]'));
     for (const card of extraCards) {
@@ -1987,10 +2446,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!/^[0-9]{5,15}$/.test(pUid)) {
         return showRegError(`El UID del Jugador ${num} debe contener entre 5 y 15 dígitos numéricos.`);
       }
+      const roleName = Number(num) === 5 ? 'suplente' : 'titular';
       players.push({
         uid: pUid,
         nick: pNick,
-        role: Number(num) === 5 ? 'suplente' : 'titular'
+        role: roleName
+      });
+      extraMembersForTemplate.push({
+        slot: Number(num),
+        uid: pUid,
+        nick: pNick,
+        role: roleName
       });
     }
 
@@ -2100,6 +2566,8 @@ document.addEventListener('DOMContentLoaded', () => {
           teamTag,
           captainName: capNick,
           captainUid: capUid,
+          captainAuthUid: state.playerAuthUser.uid,
+          captainEmail: state.playerAuthUser.email || '',
           captainWhatsapp: capWhatsapp,
           country,
           players: frozenRoster,
@@ -2146,14 +2614,52 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      // Guardar y vincular perfil local del Capitán automáticamente para facilitar acceso a Mis Torneos
-      saveAndSyncPlayerProfile({
-        uid: capUid,
-        nick: capNick,
-        whatsapp: capWhatsapp,
-        region: t.region || 'Sudamérica',
-        country
-      }, true);
+      // Sincronizar datos de contacto del Capitán en users/{authUid} + players/{ffUid}
+      try {
+        await linkAndSaveGooglePlayerProfile({
+          ffUid: capUid,
+          nick: capNick,
+          whatsapp: capWhatsapp,
+          region: state.playerProfile?.region || t.region || 'Sudamérica',
+          country
+        }, true);
+      } catch (syncErr) {
+        console.warn('[GOXCUP] Aviso sincronizando perfil tras inscripción:', syncErr.message);
+      }
+
+      // Guardar opcionalmente el equipo en la plantilla "Mi Equipo Habitual"
+      if (!isSolo && document.getElementById('reg-save-roster-chk')?.checked) {
+        try {
+          const prevSr = state.userDoc?.savedRoster || {};
+          const prevMembers = Array.isArray(prevSr.members) ? prevSr.members : [];
+          const slotMap = new Map();
+          prevMembers.forEach(m => {
+            if (m && m.slot && m.uid && m.nick && m.uid !== capUid) {
+              slotMap.set(Number(m.slot), {
+                slot: Number(m.slot),
+                uid: String(m.uid).trim(),
+                nick: String(m.nick).trim(),
+                role: Number(m.slot) === 5 ? 'suplente' : 'titular'
+              });
+            }
+          });
+          const incomingUids = new Set(extraMembersForTemplate.map(m => m.uid));
+          for (const [slotKey, existingMember] of slotMap.entries()) {
+            if (incomingUids.has(existingMember.uid)) slotMap.delete(slotKey);
+          }
+          extraMembersForTemplate.forEach(m => {
+            slotMap.set(Number(m.slot), m);
+          });
+          const mergedMembers = Array.from(slotMap.values()).sort((a, b) => a.slot - b.slot);
+          await saveHabitualTeamTemplate({
+            teamName: rawTeamName || prevSr.teamName || '',
+            teamTag: teamTag || prevSr.teamTag || '',
+            members: mergedMembers
+          }, true);
+        } catch (stErr) {
+          console.warn('[GOXCUP] Aviso guardando plantilla Mi Equipo:', stErr.message);
+        }
+      }
 
       closeModal('registration-modal');
       showRegistrationPassModal({
@@ -2211,7 +2717,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </a>
           ` : ''}
           <button type="button" class="btn-primary w-full" id="pass-goto-my-tournaments">
-            Ir a Mis Torneos y Bóveda de Sala →
+            <span>Ir a Mis Torneos y Bóveda de Sala</span>
+            ${iconSvg('arrowRight', 14)}
           </button>
           <button type="button" class="btn-outline w-full" data-close-modal="pass-success-modal">
             Cerrar
@@ -2229,80 +2736,439 @@ document.addEventListener('DOMContentLoaded', () => {
     openModal('pass-success-modal');
   }
 
-  // ================= 12. PERFIL DEL JUGADOR, MIS TORNEOS Y BÓVEDA DE SALA =================
+  // ================= 12. PERFIL VINCULADO GOOGLE + PLANTILLA MI EQUIPO + MIS TORNEOS Y BÓVEDA =================
+  function hasActiveTournamentRegistration(ffUid) {
+    const clean = String(ffUid || '').trim();
+    if (!clean) return false;
+    return state.myRegistrations.some(r => {
+      if (r.status === 'rechazado') return false;
+      const t = state.tournaments.find(x => x.id === r.tournamentId);
+      return Boolean(t && t.status !== 'finalizado');
+    });
+  }
+
   function populateProfileFormFromState() {
-    if (!state.playerProfile) return;
     const p = state.playerProfile;
     const fUid = document.getElementById('prof-uid');
     const fNick = document.getElementById('prof-nick');
     const fWa = document.getElementById('prof-whatsapp');
     const fReg = document.getElementById('prof-region');
     const fCountry = document.getElementById('prof-country');
-    if (fUid) fUid.value = p.uid || '';
-    if (fNick) fNick.value = p.nick || '';
-    if (fWa) fWa.value = p.whatsapp || '';
-    if (fReg && p.region) fReg.value = p.region;
-    if (fCountry && p.country) fCountry.value = p.country;
+
+    if (!p) {
+      if (fUid && document.activeElement !== fUid) {
+        fUid.value = '';
+        fUid.readOnly = false;
+        fUid.classList.remove('input-locked');
+      }
+      return;
+    }
+
+    const activeLock = hasActiveTournamentRegistration(p.uid);
+    if (fUid) {
+      if (document.activeElement !== fUid) fUid.value = p.uid || '';
+      fUid.readOnly = activeLock;
+      fUid.classList.toggle('input-locked', activeLock);
+      fUid.title = activeLock
+        ? 'UID fijado mientras participas en un torneo activo para garantizar seguridad del roster.'
+        : 'UID de Free Fire vinculado a tu cuenta de Google';
+    }
+    if (fNick && document.activeElement !== fNick) fNick.value = p.nick || '';
+    if (fWa && document.activeElement !== fWa) fWa.value = p.whatsapp || '';
+    if (fReg && p.region && document.activeElement !== fReg) fReg.value = p.region;
+    if (fCountry && p.country && document.activeElement !== fCountry) fCountry.value = p.country;
   }
 
-  async function saveAndSyncPlayerProfile(profileObj, silent = false) {
-    const cleanUid = String(profileObj.uid || '').trim();
-    if (!cleanUid) return;
+  async function linkAndSaveGooglePlayerProfile({ ffUid, nick, whatsapp, region, country }, silent = false) {
+    if (!firestoreDb) throw new Error('Sin conexión con Cloud Firestore.');
+    if (!state.playerAuthUser) throw new Error('Inicia sesión con Google primero para vincular tu perfil.');
 
-    const prevUid = state.playerProfile?.uid;
-    state.playerProfile = {
-      uid: cleanUid,
-      nick: String(profileObj.nick || '').trim(),
-      whatsapp: String(profileObj.whatsapp || '').trim(),
-      region: String(profileObj.region || 'Sudamérica').trim(),
-      country: String(profileObj.country || 'Perú').trim()
+    const authUser = state.playerAuthUser;
+    const authUid = authUser.uid;
+    const cleanUid = String(ffUid || '').trim();
+    const cleanNick = String(nick || '').trim();
+    const cleanWa = String(whatsapp || '').trim();
+    const cleanRegion = String(region || 'Sudamérica').trim();
+    const cleanCountry = String(country || 'Perú').trim();
+
+    if (!/^[0-9]{5,15}$/.test(cleanUid)) {
+      throw new Error('Ingresa un UID numérico válido de Free Fire (5 a 15 dígitos).');
+    }
+    if (cleanNick.length < 2) {
+      throw new Error('Ingresa tu Nick oficial en Free Fire.');
+    }
+    if (cleanWa.length < 6) {
+      throw new Error('Ingresa un número de WhatsApp válido de contacto.');
+    }
+    if (!cleanCountry) {
+      throw new Error('Indica tu país o región.');
+    }
+
+    const prevUid = String(state.playerProfile?.uid || state.userDoc?.ffUid || '').trim();
+    if (prevUid && prevUid !== cleanUid && hasActiveTournamentRegistration(prevUid)) {
+      throw new Error('No puedes cambiar tu UID de Free Fire mientras participas en un torneo activo. Espera a que finalice el torneo.');
+    }
+
+    // Pre-validación en colección users (si las reglas de lectura lo permiten)
+    try {
+      const dupUsersSnap = await firestoreDb.collection('users')
+        .where('ffUid', '==', cleanUid)
+        .limit(3)
+        .get();
+      const otherOwner = dupUsersSnap.docs.find(d => d.id !== authUid);
+      if (otherOwner) {
+        throw new Error('Este UID de Free Fire ya está vinculado a otra cuenta de Google en GOXCUP.');
+      }
+    } catch (qErr) {
+      if (String(qErr?.message || '').includes('otra cuenta de Google')) {
+        throw qErr;
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const userRef = firestoreDb.collection('users').doc(authUid);
+    const playerRef = firestoreDb.collection('players').doc(cleanUid);
+    const prevPlayerRef = (prevUid && prevUid !== cleanUid)
+      ? firestoreDb.collection('players').doc(prevUid)
+      : null;
+
+    let finalSavedRoster = state.userDoc?.savedRoster || null;
+
+    await firestoreDb.runTransaction(async tx => {
+      const playerSnap = await tx.get(playerRef);
+      const userSnap = await tx.get(userRef);
+      const prevPlayerSnap = prevPlayerRef ? await tx.get(prevPlayerRef) : null;
+
+      if (playerSnap.exists) {
+        const pData = playerSnap.data() || {};
+        const existingOwner = String(pData.ownerAuthUid || '').trim();
+        if (existingOwner && existingOwner !== authUid) {
+          throw new Error('Este UID de Free Fire ya está vinculado a otra cuenta de Google en GOXCUP.');
+        }
+      }
+
+      const existingStats = (playerSnap.exists && playerSnap.data()?.stats)
+        ? playerSnap.data().stats
+        : { tournamentsPlayed: 0, tournamentsWon: 0, totalKills: 0, totalBooyahs: 0, totalPoints: 0 };
+
+      const uData = userSnap.exists ? (userSnap.data() || {}) : {};
+      finalSavedRoster = uData.savedRoster !== undefined ? uData.savedRoster : finalSavedRoster;
+
+      if (prevPlayerRef && prevPlayerSnap?.exists) {
+        const prevOwner = String(prevPlayerSnap.data()?.ownerAuthUid || '').trim();
+        if (prevOwner === authUid) {
+          tx.set(prevPlayerRef, {
+            ownerAuthUid: null,
+            updatedAt: nowIso
+          }, { merge: true });
+        }
+      }
+
+      tx.set(userRef, {
+        authUid,
+        email: authUser.email || uData.email || '',
+        displayName: authUser.displayName || uData.displayName || cleanNick,
+        photoURL: authUser.photoURL || uData.photoURL || '',
+        ffUid: cleanUid,
+        nick: cleanNick,
+        whatsapp: cleanWa,
+        region: cleanRegion,
+        country: cleanCountry,
+        savedRoster: finalSavedRoster || null,
+        createdAt: uData.createdAt || nowIso,
+        updatedAt: nowIso
+      }, { merge: true });
+
+      tx.set(playerRef, {
+        uid: cleanUid,
+        ownerAuthUid: authUid,
+        nick: cleanNick,
+        whatsapp: cleanWa,
+        region: cleanRegion,
+        country: cleanCountry,
+        stats: existingStats,
+        updatedAt: nowIso
+      }, { merge: true });
+    });
+
+    state.userDoc = {
+      ...(state.userDoc || {}),
+      authUid,
+      email: authUser.email || '',
+      displayName: authUser.displayName || cleanNick,
+      photoURL: authUser.photoURL || '',
+      ffUid: cleanUid,
+      nick: cleanNick,
+      whatsapp: cleanWa,
+      region: cleanRegion,
+      country: cleanCountry,
+      savedRoster: finalSavedRoster || null,
+      updatedAt: nowIso
     };
 
+    state.playerProfile = {
+      uid: cleanUid,
+      nick: cleanNick,
+      whatsapp: cleanWa,
+      region: cleanRegion,
+      country: cleanCountry
+    };
     localStorage.setItem(STORAGE_KEYS.PLAYER_PROFILE, JSON.stringify(state.playerProfile));
-    populateProfileFormFromState();
 
     if (prevUid !== cleanUid || !state.unsubMyRegs) {
       subscribePlayerRealtime(cleanUid);
     }
 
-    if (firestoreDb) {
-      try {
-        const ref = firestoreDb.collection('players').doc(cleanUid);
-        const snap = await ref.get();
-        const existingStats = snap.exists && snap.data()?.stats
-          ? snap.data().stats
-          : { tournamentsPlayed: 0, tournamentsWon: 0, totalKills: 0, totalBooyahs: 0, totalPoints: 0 };
-
-        await ref.set({
-          uid: cleanUid,
-          nick: state.playerProfile.nick,
-          whatsapp: state.playerProfile.whatsapp,
-          region: state.playerProfile.region,
-          country: state.playerProfile.country,
-          stats: existingStats,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-      } catch (e) {
-        console.warn('[GOXCUP] No se pudo sincronizar players/{uid}:', e.message);
-      }
-    }
-
-    if (!silent) showToast(`Perfil vinculado al UID ${cleanUid}`);
+    renderHeaderAuthUi();
     renderMyTournamentsTab();
+    syncFcmTokenIfGranted();
+
+    if (!silent) showToast(`Perfil vinculado correctamente al UID ${cleanUid}.`);
   }
 
-  document.getElementById('player-profile-form')?.addEventListener('submit', e => {
+  // Formulario Paso Único de Onboarding tras iniciar sesión con Google por primera vez
+  document.getElementById('gom-profile-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const uid = String(document.getElementById('prof-uid')?.value || '').trim();
+    const errBox = document.getElementById('gom-error-box');
+    const submitBtn = document.getElementById('gom-submit-btn');
+    errBox?.classList.add('view-hidden');
+
+    const ffUid = String(document.getElementById('gom-ff-uid')?.value || '').trim();
+    const nick = String(document.getElementById('gom-ff-nick')?.value || '').trim();
+    const whatsapp = String(document.getElementById('gom-whatsapp')?.value || '').trim();
+    const region = String(document.getElementById('gom-region')?.value || 'Sudamérica').trim();
+    const country = String(document.getElementById('gom-country')?.value || 'Perú').trim();
+
+    try {
+      if (submitBtn) submitBtn.disabled = true;
+      await linkAndSaveGooglePlayerProfile({ ffUid, nick, whatsapp, region, country }, false);
+      closeModal('google-onboarding-modal');
+
+      const pending = consumePendingPostLoginAction();
+      if (pending?.type === 'register' && pending.tournamentId) {
+        setTimeout(() => openRegistrationModal(pending.tournamentId), 120);
+      } else if (pending?.type === 'my-tournaments') {
+        switchPublicTab('my-tournaments');
+      }
+    } catch (err) {
+      const msg = err.message || 'No se pudo vincular tu UID de Free Fire.';
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.classList.remove('view-hidden');
+      }
+      showToast(msg, true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // Formulario de edición de perfil en "Mis Torneos"
+  document.getElementById('player-profile-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!state.playerAuthUser) {
+      void signInPlayerWithGoogle({ type: 'my-tournaments' });
+      return;
+    }
+    const saveBtn = document.getElementById('prof-save-btn');
+    const ffUid = String(document.getElementById('prof-uid')?.value || '').trim();
     const nick = String(document.getElementById('prof-nick')?.value || '').trim();
     const whatsapp = String(document.getElementById('prof-whatsapp')?.value || '').trim();
     const region = String(document.getElementById('prof-region')?.value || 'Sudamérica').trim();
     const country = String(document.getElementById('prof-country')?.value || 'Perú').trim();
 
-    if (!/^[0-9]{5,15}$/.test(uid)) {
-      return showToast('Ingresa un UID numérico válido de Free Fire (5 a 15 dígitos).', true);
+    try {
+      if (saveBtn) saveBtn.disabled = true;
+      await linkAndSaveGooglePlayerProfile({ ffUid, nick, whatsapp, region, country }, false);
+    } catch (err) {
+      showToast(err.message || 'No se pudo actualizar tu perfil.', true);
+      populateProfileFormFromState();
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
     }
-    saveAndSyncPlayerProfile({ uid, nick, whatsapp, region, country }, false);
+  });
+
+  // Plantilla "Mi Equipo Habitual" (1 Clic para Dúo / Escuadra)
+  function populateSavedTeamForm(force = false) {
+    const form = document.getElementById('saved-team-form');
+    if (!form) return;
+    if (!force && form.contains(document.activeElement)) return;
+
+    const sr = state.userDoc?.savedRoster || {};
+    const nameIn = document.getElementById('st-team-name');
+    const tagIn = document.getElementById('st-team-tag');
+    if (nameIn) nameIn.value = sr.teamName || '';
+    if (tagIn) tagIn.value = sr.teamTag || '';
+
+    const members = Array.isArray(sr.members) ? sr.members : [];
+    form.querySelectorAll('[data-st-slot]').forEach(card => {
+      const slotNum = Number(card.getAttribute('data-st-slot'));
+      const found = members.find(m => Number(m.slot) === slotNum);
+      const uIn = card.querySelector('.st-p-uid');
+      const nIn = card.querySelector('.st-p-nick');
+      const hint = card.querySelector('.st-p-hint');
+      if (uIn) uIn.value = found?.uid || '';
+      if (nIn) nIn.value = found?.nick || '';
+      if (hint) hint.textContent = '';
+    });
+  }
+
+  function renderSavedTeamSummaryBar() {
+    const bar = document.getElementById('saved-team-summary-bar');
+    const toggleLbl = document.getElementById('toggle-saved-team-label');
+    const form = document.getElementById('saved-team-form');
+    if (!bar) return;
+
+    const sr = state.userDoc?.savedRoster;
+    const isFormOpen = form && !form.classList.contains('view-hidden');
+
+    if (!hasSavedRosterData(sr)) {
+      if (toggleLbl) toggleLbl.textContent = isFormOpen ? 'Ocultar Editor' : 'Configurar Mi Equipo';
+      bar.innerHTML = `
+        <span style="color:var(--text-secondary);font-size:0.83rem;">
+          Aún no tienes una plantilla de equipo guardada. Configúrala aquí o deja marcada la casilla al inscribirte en Dúo o Escuadra.
+        </span>
+      `;
+      return;
+    }
+
+    if (toggleLbl) toggleLbl.textContent = isFormOpen ? 'Ocultar Editor' : 'Editar Mi Equipo';
+    const members = Array.isArray(sr.members) ? sr.members.filter(m => m?.uid && m?.nick) : [];
+    const teamTitle = `${sr.teamTag ? `[${escHtml(sr.teamTag)}] ` : ''}${escHtml(sr.teamName || 'Nombre automático por torneo')}`;
+    const membersBadges = members.length > 0
+      ? members.map(m => `
+          <span class="badge ${Number(m.slot) === 5 ? 'badge-gold' : ''}" style="font-size:0.74rem;">
+            ${Number(m.slot) === 5 ? 'SUP' : `J${Number(m.slot)}`}: ${escHtml(m.nick)} (<code class="font-mono">${escHtml(m.uid)}</code>)
+          </span>
+        `).join('')
+      : `<span style="color:var(--text-secondary);font-size:0.8rem;">Sin compañeros fijos aún</span>`;
+
+    bar.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span>${iconSvg('checkCircle', 14)} Equipo guardado: <strong>${teamTitle}</strong></span>
+          <span class="badge badge-neon">Listo en 1 clic</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${membersBadges}</div>
+      </div>
+    `;
+  }
+
+  async function saveHabitualTeamTemplate(draft, silent = false) {
+    if (!firestoreDb || !state.playerAuthUser) {
+      throw new Error('Inicia sesión con Google para guardar tu plantilla de equipo.');
+    }
+
+    const cleanName = String(draft?.teamName || '').trim();
+    const cleanTag = String(draft?.teamTag || '').trim().toUpperCase();
+    const rawMembers = Array.isArray(draft?.members) ? draft.members : [];
+    const capUid = String(state.playerProfile?.uid || state.userDoc?.ffUid || '').trim();
+
+    const cleanMembers = [];
+    const seenUids = new Set();
+
+    for (const m of rawMembers) {
+      const slot = Number(m.slot || 2);
+      const u = String(m.uid || '').trim();
+      const n = String(m.nick || '').trim();
+      if (!u && !n) continue;
+      if (!u || !n) {
+        throw new Error(`Completa tanto el UID como el Nick del Compañero ${slot}.`);
+      }
+      if (!/^[0-9]{5,15}$/.test(u)) {
+        throw new Error(`El UID del Compañero ${slot} debe tener entre 5 y 15 dígitos numéricos.`);
+      }
+      if (capUid && u === capUid) {
+        throw new Error(`No incluyas tu propio UID de Capitán (${capUid}) en las casillas de compañeros.`);
+      }
+      if (seenUids.has(u)) {
+        throw new Error(`El UID ${u} está repetido en tu plantilla de equipo.`);
+      }
+      seenUids.add(u);
+      cleanMembers.push({
+        slot,
+        uid: u,
+        nick: n,
+        role: slot === 5 ? 'suplente' : 'titular'
+      });
+    }
+
+    cleanMembers.sort((a, b) => a.slot - b.slot);
+    const nowIso = new Date().toISOString();
+    const savedRoster = (!cleanName && !cleanTag && cleanMembers.length === 0)
+      ? null
+      : {
+          teamName: cleanName,
+          teamTag: cleanTag,
+          members: cleanMembers,
+          updatedAt: nowIso
+        };
+
+    await firestoreDb.collection('users').doc(state.playerAuthUser.uid).set({
+      authUid: state.playerAuthUser.uid,
+      email: state.playerAuthUser.email || '',
+      savedRoster,
+      updatedAt: nowIso
+    }, { merge: true });
+
+    state.userDoc = {
+      ...(state.userDoc || {}),
+      savedRoster,
+      updatedAt: nowIso
+    };
+
+    renderSavedTeamSummaryBar();
+    populateSavedTeamForm(true);
+
+    if (!silent) {
+      showToast(savedRoster ? '¡Plantilla "Mi Equipo" guardada para tus próximas inscripciones!' : 'Plantilla de equipo vaciada.');
+    }
+  }
+
+  document.getElementById('toggle-saved-team-editor-btn')?.addEventListener('click', () => {
+    const form = document.getElementById('saved-team-form');
+    if (!form) return;
+    const willOpen = form.classList.contains('view-hidden');
+    if (willOpen) populateSavedTeamForm(true);
+    form.classList.toggle('view-hidden', !willOpen);
+    renderSavedTeamSummaryBar();
+  });
+
+  document.getElementById('st-clear-btn')?.addEventListener('click', async () => {
+    try {
+      await saveHabitualTeamTemplate({ teamName: '', teamTag: '', members: [] }, false);
+      document.getElementById('saved-team-form')?.classList.add('view-hidden');
+      renderSavedTeamSummaryBar();
+    } catch (err) {
+      showToast(err.message || 'No se pudo vaciar la plantilla.', true);
+    }
+  });
+
+  document.getElementById('saved-team-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const saveBtn = document.getElementById('st-save-btn');
+    const teamName = String(document.getElementById('st-team-name')?.value || '').trim();
+    const teamTag = String(document.getElementById('st-team-tag')?.value || '').trim().toUpperCase();
+
+    const members = [];
+    document.querySelectorAll('#st-members-container [data-st-slot]').forEach(card => {
+      const slot = Number(card.getAttribute('data-st-slot'));
+      const uid = String(card.querySelector('.st-p-uid')?.value || '').trim();
+      const nick = String(card.querySelector('.st-p-nick')?.value || '').trim();
+      if (uid || nick) {
+        members.push({ slot, uid, nick });
+      }
+    });
+
+    try {
+      if (saveBtn) saveBtn.disabled = true;
+      await saveHabitualTeamTemplate({ teamName, teamTag, members }, false);
+      document.getElementById('saved-team-form')?.classList.add('view-hidden');
+      renderSavedTeamSummaryBar();
+    } catch (err) {
+      showToast(err.message || 'Revisa los datos de tu plantilla de equipo.', true);
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
   });
 
   function updateVaultLiveDot() {
@@ -2316,37 +3182,80 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderMyTournamentsTab() {
-    populateProfileFormFromState();
+    const authGate = document.getElementById('my-tournaments-auth-gate');
+    const authedContent = document.getElementById('my-tournaments-authed-content');
+    const googleBar = document.getElementById('profile-google-account-bar');
+
     updateVaultLiveDot();
+
+    // Si el jugador no ha iniciado sesión con Google, mostrar gate de autenticación
+    if (!state.playerAuthUser) {
+      authGate?.classList.remove('view-hidden');
+      authedContent?.classList.add('view-hidden');
+      return;
+    }
+
+    authGate?.classList.add('view-hidden');
+    authedContent?.classList.remove('view-hidden');
+
+    const u = state.playerAuthUser;
+    const myUid = state.playerProfile?.uid || '';
+    const photo = state.userDoc?.photoURL || u.photoURL || 'assets/goxcup-icon-512.png';
+
+    if (googleBar) {
+      googleBar.innerHTML = `
+        <div class="google-account-user">
+          <img src="${escHtml(photo)}" alt="Google" class="google-account-avatar" referrerpolicy="no-referrer" onerror="this.src='assets/goxcup-icon-512.png'" />
+          <div class="google-account-meta">
+            <strong>${escHtml(u.displayName || state.playerProfile?.nick || 'Jugador GOXCUP')}</strong>
+            <span>${escHtml(u.email || '')}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge ${myUid ? 'badge-neon' : 'badge-gold'}">
+            ${myUid ? `${iconSvg('lock', 12)} UID ${escHtml(myUid)}` : 'Falta vincular UID'}
+          </span>
+          <button type="button" class="btn-outline btn-xs" id="profile-google-logout-btn">
+            ${iconSvg('logout', 13)}
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      `;
+      googleBar.querySelector('#profile-google-logout-btn')?.addEventListener('click', () => {
+        void signOutPlayerGoogle();
+      });
+    }
+
+    populateProfileFormFromState();
+    renderSavedTeamSummaryBar();
+    populateSavedTeamForm(false);
 
     const banner = document.getElementById('profile-linked-banner');
     const activeBox = document.getElementById('my-active-registrations');
     const historyBox = document.getElementById('my-history-registrations');
     if (!activeBox || !historyBox) return;
 
-    const myUid = state.playerProfile?.uid;
     if (!myUid) {
       banner?.classList.add('view-hidden');
-      activeBox.innerHTML = `<div class="empty-state"><h4>Vincula tu UID de Free Fire arriba</h4><p>Así verás todas las inscripciones donde participas (incluso si te inscribió tu Capitán en Dúo o Escuadra) y accederás al ID y Contraseña de Sala.</p></div>`;
+      document.getElementById('pstat-played').textContent = '0';
+      document.getElementById('pstat-won').textContent = '0';
+      document.getElementById('pstat-kills').textContent = '0';
+      document.getElementById('pstat-booyahs').textContent = '0';
+      document.getElementById('pstat-points').textContent = '0';
+      activeBox.innerHTML = `<div class="empty-state"><h4>Completa tu UID de Free Fire arriba</h4><p>Tu UID quedará protegido en tu cuenta de Google y desbloqueará tus inscripciones, estadísticas y la Bóveda de Sala.</p></div>`;
       historyBox.innerHTML = `<div class="empty-state"><p>Sin historial disponible hasta vincular tu UID.</p></div>`;
       return;
     }
 
+    const activeUidLock = hasActiveTournamentRegistration(myUid);
     if (banner) {
       banner.innerHTML = `
-        <span>${iconSvg('checkCircle',14)} Perfil activo: <strong>${escHtml(state.playerProfile.nick)}</strong> (<code class="font-mono">UID: ${escHtml(myUid)}</code>)</span>
-        <button type="button" class="btn-ghost-sm" id="unlink-profile-btn">Cambiar de cuenta</button>
+        <span>
+          ${iconSvg('checkCircle', 14)} Perfil oficial vinculado: <strong>${escHtml(state.playerProfile.nick)}</strong> (<code class="font-mono">UID: ${escHtml(myUid)}</code>)
+          ${activeUidLock ? ` • <span style="color:var(--gold);">UID protegido durante torneo activo</span>` : ''}
+        </span>
       `;
       banner.classList.remove('view-hidden');
-      banner.querySelector('#unlink-profile-btn')?.addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEYS.PLAYER_PROFILE);
-        state.playerProfile = null;
-        state.myRegistrations = [];
-        state.playerCloudStats = null;
-        if (state.unsubMyRegs) { state.unsubMyRegs(); state.unsubMyRegs = null; }
-        if (state.unsubMyPlayerDoc) { state.unsubMyPlayerDoc(); state.unsubMyPlayerDoc = null; }
-        renderMyTournamentsTab();
-      });
     }
 
     // Calcular estadísticas combinando stats en Firestore o cálculo directo desde torneos finalizados
@@ -2452,6 +3361,20 @@ document.addEventListener('DOMContentLoaded', () => {
           `;
         }
 
+        const rosterList = Array.isArray(reg.rosterSnapshot) && reg.rosterSnapshot.length
+          ? reg.rosterSnapshot
+          : (Array.isArray(reg.players) ? reg.players : []);
+        const rosterChipsHtml = rosterList.length > 0 ? `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            ${rosterList.map(p => `
+              <span class="badge ${p.role === 'suplente' ? 'badge-gold' : ''}" style="font-size:0.73rem;">
+                ${p.role === 'capitan' ? 'CAP' : (p.role === 'suplente' ? 'SUP' : 'TIT')}: ${escHtml(p.nick)} (<code class="font-mono">${escHtml(p.uid)}</code>)
+              </span>
+            `).join('')}
+          </div>
+        ` : '';
+        const canSaveAsTemplate = reg.mode !== 'Solo' && reg.captainUid === myUid && rosterList.length > 1;
+
         return `
           <div class="my-reg-card">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
@@ -2463,9 +3386,13 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="font-size:0.84rem;color:var(--text-secondary);">
                 Equipo: <strong>${reg.teamTag ? `[${escHtml(reg.teamTag)}] ` : ''}${escHtml(reg.teamName)}</strong> • Modalidad: ${escHtml(reg.mode)}
               </div>
+              ${rosterChipsHtml}
             </div>
             ${vaultHtml}
-            ${t ? `<button type="button" class="btn-outline w-full" data-open-detail-my="${escHtml(t.id)}">Ver Tabla en Vivo y Reglas</button>` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${t ? `<button type="button" class="btn-outline" style="flex:1 1 200px;" data-open-detail-my="${escHtml(t.id)}">Ver Tabla en Vivo y Reglas</button>` : ''}
+              ${canSaveAsTemplate ? `<button type="button" class="btn-outline btn-xs" data-save-reg-roster="${escHtml(reg.id)}">${iconSvg('users', 13)} <span>Guardar en Mi Equipo</span></button>` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -2475,6 +3402,28 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       activeBox.querySelectorAll('[data-open-detail-my]').forEach(btn => {
         btn.addEventListener('click', () => openTournamentDetailModal(btn.getAttribute('data-open-detail-my'), 'leaderboard'));
+      });
+      activeBox.querySelectorAll('[data-save-reg-roster]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const rId = btn.getAttribute('data-save-reg-roster');
+          const foundReg = state.myRegistrations.find(x => x.id === rId);
+          if (!foundReg) return;
+          const rPlayers = (Array.isArray(foundReg.players) ? foundReg.players : []).filter(p => p.uid !== myUid);
+          let nextTitularSlot = 2;
+          const draftMembers = rPlayers.map(p => {
+            const slot = p.role === 'suplente' ? 5 : nextTitularSlot++;
+            return { slot, uid: p.uid, nick: p.nick, role: p.role };
+          });
+          try {
+            await saveHabitualTeamTemplate({
+              teamName: foundReg.teamNameAutoAssigned ? '' : (foundReg.teamName || ''),
+              teamTag: foundReg.teamTag || '',
+              members: draftMembers
+            }, false);
+          } catch (err) {
+            showToast(err.message || 'No se pudo guardar el equipo.', true);
+          }
+        });
       });
     }
 

@@ -2479,6 +2479,282 @@ html[data-theme="light"] .placement-cell input {
   border-color: rgba(74, 222, 128, 0.85) !important;
 }
 
+/* ================= GOOGLE AUTH, PLAYER PILL & MY TEAM TEMPLATE ================= */
+.header-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--bg-card);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: var(--text-main);
+  font-size: 0.79rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.header-login-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
+
+html[data-theme="light"] .header-login-btn:hover {
+  color: var(--accent);
+}
+
+.header-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 3px 11px 3px 5px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1.5px solid rgba(34, 197, 94, 0.55);
+  color: var(--text-main);
+  max-width: 175px;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.header-player-pill:hover {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.header-player-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--accent);
+  flex-shrink: 0;
+  background: var(--bg-card-alt);
+}
+
+.header-player-nick {
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .header-inner {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .brand-logo-wrap {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-name {
+    font-size: 1.08rem;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .icon-action-btn,
+  .theme-switch,
+  .header-login-btn,
+  .header-player-pill {
+    height: 33px;
+  }
+  .icon-action-btn {
+    padding: 0 8px;
+  }
+  .theme-switch {
+    width: 33px;
+  }
+  .header-login-btn {
+    padding: 0 9px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+  .header-player-pill {
+    max-width: 124px;
+    padding: 2px 9px 2px 4px;
+    gap: 5px;
+  }
+  .header-player-avatar {
+    width: 23px;
+    height: 23px;
+  }
+}
+
+.google-gate-card {
+  max-width: 540px;
+  margin: 12px auto 24px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 13px;
+}
+
+.google-gate-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: var(--accent-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html[data-theme="light"] .google-gate-icon-wrap {
+  color: var(--accent);
+}
+
+.google-gate-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  max-width: 440px;
+}
+
+.btn-google-auth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-google-auth:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+.google-account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-color);
+}
+
+.google-account-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.google-account-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--accent);
+  flex-shrink: 0;
+}
+
+.google-account-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.google-account-meta strong {
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.google-account-meta span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input-locked,
+.input-field[readonly] {
+  opacity: 0.82;
+  cursor: not-allowed;
+  background: var(--bg-card-alt);
+  border-style: dashed;
+}
+
+.saved-team-panel {
+  border-color: rgba(34, 197, 94, 0.32);
+}
+
+.saved-team-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.saved-team-summary {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saved-team-members-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 780px) {
+  .saved-team-members-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.saved-team-quickbar {
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-card-alt));
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .t-badges-top .badge-live {
   background: rgba(28, 12, 4, 0.95) !important;
   color: #fb923c !important;

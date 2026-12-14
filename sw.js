@@ -25,7 +25,7 @@ messaging.onBackgroundMessage((payload) => {
 });
 
 // 3. Caché Oficial PWA de GOXCUP
-const CACHE_NAME = 'goxcup-cache-v3';
+const CACHE_NAME = 'goxcup-cache-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

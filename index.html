@@ -73,8 +73,22 @@
           </button>
         </nav>
 
-        <!-- Acciones PWA, Notificaciones, Caché y Tema -->
+        <!-- Acciones Auth Google, PWA, Notificaciones, Caché y Tema -->
         <div class="header-actions">
+          <!-- Botón Iniciar Sesión con Google (visible sin sesión de jugador) -->
+          <button type="button" id="google-login-header-btn" class="header-login-btn" title="Iniciar sesión con Google">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+            </svg>
+            <span class="header-login-label">Iniciar sesión</span>
+          </button>
+
+          <!-- Pill Jugador Logueado con Avatar y Nick -->
+          <button type="button" id="header-player-pill" class="header-player-pill view-hidden" title="Ver mi perfil y torneos">
+            <img id="header-player-avatar" src="assets/goxcup-icon-512.png" alt="Avatar" class="header-player-avatar" referrerpolicy="no-referrer" />
+            <span id="header-player-nick" class="header-player-nick">Jugador</span>
+          </button>
+
           <button type="button" id="pwa-install-header-btn" class="icon-action-btn btn-install-pwa" title="Instalar App GOXCUP">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="btn-label-desktop">Instalar</span>
@@ -200,90 +214,212 @@
           <div class="section-head">
             <div>
               <h2 class="section-title">MI PERFIL COMPETITIVO &amp; BÓVEDA DE SALA</h2>
-              <p class="section-subtitle">Vincula tu UID de Free Fire para ver tus torneos inscritos, copiar ID/Contraseña de sala y revisar tu historial.</p>
+              <p class="section-subtitle">Inicia sesión con Google y vincula tu UID oficial de Free Fire para gestionar tu equipo, recibir ID/Contraseña de sala y revisar tu historial.</p>
             </div>
           </div>
 
-          <!-- Tarjeta de Vinculación de Perfil (UID Free Fire) -->
-          <div class="card-panel profile-card">
-            <form id="player-profile-form" class="profile-form-grid">
-              <div class="form-field">
-                <label for="prof-uid">UID de Free Fire *</label>
-                <input type="text" id="prof-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
-              </div>
-              <div class="form-field">
-                <label for="prof-nick">Nick en el Juego *</label>
-                <input type="text" id="prof-nick" class="input-field" placeholder="Ej: GOX•SHADOW" required />
-                <small id="prof-nick-suggestion" class="uid-lookup-hint" aria-live="polite"></small>
-              </div>
-              <div class="form-field">
-                <label for="prof-whatsapp">WhatsApp *</label>
-                <input type="tel" id="prof-whatsapp" class="input-field font-mono" placeholder="Ej: +51 987654321" required />
-              </div>
-              <div class="form-field">
-                <label for="prof-region">Región</label>
-                <select id="prof-region" class="input-field">
-                  <option value="Sudamérica">Sudamérica</option>
-                  <option value="EE.UU.">EE.UU.</option>
-                  <option value="Norteamérica">Norteamérica</option>
-                  <option value="Brasil">Brasil</option>
-                  <option value="Europa">Europa</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="prof-country">País</label>
-                <input type="text" id="prof-country" class="input-field" placeholder="Ej: Perú" value="Perú" />
-              </div>
-              <div class="form-field profile-actions-cell">
-                <button type="submit" class="btn-primary w-full">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                  <span>Guardar y Vincular UID</span>
+          <!-- Gate de Inicio de Sesión con Google (visible cuando el jugador NO ha iniciado sesión) -->
+          <div id="my-tournaments-auth-gate" class="card-panel google-gate-card">
+            <div class="google-gate-icon-wrap">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3 class="font-display" style="font-size: 1.25rem;">PROTEGE TU CUENTA COMPETITIVA CON GOOGLE</h3>
+            <p class="google-gate-desc">Vincula tu UID único de Free Fire a tu cuenta de Google para evitar suplantaciones, autocompletar tus inscripciones, guardar tu escuadra en 1 clic y desbloquear la Bóveda de Sala.</p>
+            <button type="button" id="my-tournaments-google-btn" class="btn-google-auth">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+              </svg>
+              <span>Continuar con Google</span>
+            </button>
+          </div>
+
+          <!-- Contenido Protegido del Jugador Autenticado con Google -->
+          <div id="my-tournaments-authed-content" class="view-hidden">
+            <!-- Tarjeta de Vinculación de Perfil (UID Free Fire + Cuenta Google) -->
+            <div class="card-panel profile-card">
+              <div id="profile-google-account-bar" class="google-account-bar"></div>
+
+              <form id="player-profile-form" class="profile-form-grid">
+                <div class="form-field">
+                  <label for="prof-uid">UID de Free Fire *</label>
+                  <input type="text" id="prof-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-nick">Nick en el Juego *</label>
+                  <input type="text" id="prof-nick" class="input-field" placeholder="Ej: GOX•SHADOW" required />
+                  <small id="prof-nick-suggestion" class="uid-lookup-hint" aria-live="polite"></small>
+                </div>
+                <div class="form-field">
+                  <label for="prof-whatsapp">WhatsApp *</label>
+                  <input type="tel" id="prof-whatsapp" class="input-field font-mono" placeholder="Ej: +51 987654321" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-region">Región</label>
+                  <select id="prof-region" class="input-field">
+                    <option value="Sudamérica">Sudamérica</option>
+                    <option value="EE.UU.">EE.UU.</option>
+                    <option value="Norteamérica">Norteamérica</option>
+                    <option value="Brasil">Brasil</option>
+                    <option value="Europa">Europa</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="prof-country">País</label>
+                  <input type="text" id="prof-country" class="input-field" placeholder="Ej: Perú" value="Perú" required />
+                </div>
+                <div class="form-field profile-actions-cell">
+                  <button type="submit" id="prof-save-btn" class="btn-primary w-full">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span>Guardar Perfil Vinculado</span>
+                  </button>
+                </div>
+              </form>
+              <div id="profile-linked-banner" class="profile-linked-bar view-hidden"></div>
+            </div>
+
+            <!-- Plantilla de Equipo Habitual ("MI EQUIPO" EN 1 CLIC) -->
+            <div class="card-panel saved-team-panel" style="margin-top: 16px;">
+              <div class="saved-team-header">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="badge badge-neon">PLANTILLA 1-CLIC</span>
+                    <h3 class="font-display" style="font-size:1.08rem;">MI EQUIPO HABITUAL (DÚO / ESCUADRA)</h3>
+                  </div>
+                  <p class="form-hint" style="margin-top:3px;">Guarda el nombre, tag y los UIDs/Nicks de tus compañeros frecuentes para rellenar futuras inscripciones en 1 clic.</p>
+                </div>
+                <button type="button" id="toggle-saved-team-editor-btn" class="btn-outline btn-xs">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span id="toggle-saved-team-label">Configurar Mi Equipo</span>
                 </button>
               </div>
-            </form>
-            <div id="profile-linked-banner" class="profile-linked-bar view-hidden"></div>
-          </div>
 
-          <!-- Estadísticas Personales del Jugador -->
-          <div id="player-stats-grid" class="stats-kpi-grid">
-            <div class="kpi-card">
-              <span class="kpi-label">Torneos Jugados</span>
-              <strong id="pstat-played" class="kpi-value">0</strong>
-            </div>
-            <div class="kpi-card kpi-gold">
-              <span class="kpi-label">Torneos Ganados (Top 1)</span>
-              <strong id="pstat-won" class="kpi-value">0</strong>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Kills Totales</span>
-              <strong id="pstat-kills" class="kpi-value">0</strong>
-            </div>
-            <div class="kpi-card kpi-gold">
-              <span class="kpi-label">Booyahs</span>
-              <strong id="pstat-booyahs" class="kpi-value">0</strong>
-            </div>
-            <div class="kpi-card kpi-neon">
-              <span class="kpi-label">Puntos Acumulados</span>
-              <strong id="pstat-points" class="kpi-value">0</strong>
-            </div>
-          </div>
+              <div id="saved-team-summary-bar" class="saved-team-summary"></div>
 
-          <!-- Mis Torneos Activos & Bóveda de Sala -->
-          <div class="subsection-block">
-            <h3 class="subsection-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>Torneos Activos y Bóveda de Sala (ID / Contraseña)</span>
-            </h3>
-            <div id="my-active-registrations" class="my-registrations-list"></div>
-          </div>
+              <form id="saved-team-form" class="stack-form view-hidden" style="margin-top: 14px;">
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="st-team-name">Nombre del Equipo / Clan</label>
+                    <input type="text" id="st-team-name" class="input-field" placeholder="Ej: TEAM GOX" />
+                  </div>
+                  <div class="form-field">
+                    <label for="st-team-tag">Tag del Equipo (2-5 letras)</label>
+                    <input type="text" id="st-team-tag" class="input-field font-mono" maxlength="6" placeholder="Ej: GOX" />
+                  </div>
+                </div>
 
-          <!-- Historial de Torneos Finalizados -->
-          <div class="subsection-block">
-            <h3 class="subsection-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-              <span>Historial de Torneos Finalizados</span>
-            </h3>
-            <div id="my-history-registrations" class="my-registrations-list"></div>
+                <div class="saved-team-members-grid" id="st-members-container">
+                  <div class="roster-card" data-st-slot="2">
+                    <div class="roster-card-head"><span class="badge">COMPAÑERO 2 (DÚO / ESCUADRA)</span></div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label>UID Free Fire</label>
+                        <input type="text" class="input-field font-mono st-p-uid" data-slot="2" inputmode="numeric" placeholder="UID Jugador 2" />
+                      </div>
+                      <div class="form-field">
+                        <label>Nick en Free Fire</label>
+                        <input type="text" class="input-field st-p-nick" data-slot="2" placeholder="Nick Jugador 2" />
+                        <small class="uid-lookup-hint st-p-hint" aria-live="polite"></small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="roster-card" data-st-slot="3">
+                    <div class="roster-card-head"><span class="badge">COMPAÑERO 3 (TITULAR ESCUADRA)</span></div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label>UID Free Fire</label>
+                        <input type="text" class="input-field font-mono st-p-uid" data-slot="3" inputmode="numeric" placeholder="UID Jugador 3" />
+                      </div>
+                      <div class="form-field">
+                        <label>Nick en Free Fire</label>
+                        <input type="text" class="input-field st-p-nick" data-slot="3" placeholder="Nick Jugador 3" />
+                        <small class="uid-lookup-hint st-p-hint" aria-live="polite"></small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="roster-card" data-st-slot="4">
+                    <div class="roster-card-head"><span class="badge">COMPAÑERO 4 (TITULAR ESCUADRA)</span></div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label>UID Free Fire</label>
+                        <input type="text" class="input-field font-mono st-p-uid" data-slot="4" inputmode="numeric" placeholder="UID Jugador 4" />
+                      </div>
+                      <div class="form-field">
+                        <label>Nick en Free Fire</label>
+                        <input type="text" class="input-field st-p-nick" data-slot="4" placeholder="Nick Jugador 4" />
+                        <small class="uid-lookup-hint st-p-hint" aria-live="polite"></small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="roster-card" data-st-slot="5">
+                    <div class="roster-card-head"><span class="badge badge-gold">JUGADOR 5 (SUPLENTE OPCIONAL)</span></div>
+                    <div class="form-grid-2">
+                      <div class="form-field">
+                        <label>UID Free Fire</label>
+                        <input type="text" class="input-field font-mono st-p-uid" data-slot="5" inputmode="numeric" placeholder="UID Suplente" />
+                      </div>
+                      <div class="form-field">
+                        <label>Nick en Free Fire</label>
+                        <input type="text" class="input-field st-p-nick" data-slot="5" placeholder="Nick Suplente" />
+                        <small class="uid-lookup-hint st-p-hint" aria-live="polite"></small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="st-clear-btn" class="btn-danger-outline btn-xs">Vaciar Plantilla</button>
+                  <button type="submit" id="st-save-btn" class="btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 4 4L19 6"/></svg>
+                    <span>Guardar Plantilla de Mi Equipo</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Estadísticas Personales del Jugador -->
+            <div id="player-stats-grid" class="stats-kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">Torneos Jugados</span>
+                <strong id="pstat-played" class="kpi-value">0</strong>
+              </div>
+              <div class="kpi-card kpi-gold">
+                <span class="kpi-label">Torneos Ganados (Top 1)</span>
+                <strong id="pstat-won" class="kpi-value">0</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Kills Totales</span>
+                <strong id="pstat-kills" class="kpi-value">0</strong>
+              </div>
+              <div class="kpi-card kpi-gold">
+                <span class="kpi-label">Booyahs</span>
+                <strong id="pstat-booyahs" class="kpi-value">0</strong>
+              </div>
+              <div class="kpi-card kpi-neon">
+                <span class="kpi-label">Puntos Acumulados</span>
+                <strong id="pstat-points" class="kpi-value">0</strong>
+              </div>
+            </div>
+
+            <!-- Mis Torneos Activos & Bóveda de Sala -->
+            <div class="subsection-block">
+              <h3 class="subsection-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Torneos Activos y Bóveda de Sala (ID / Contraseña)</span>
+              </h3>
+              <div id="my-active-registrations" class="my-registrations-list"></div>
+            </div>
+
+            <!-- Historial de Torneos Finalizados -->
+            <div class="subsection-block">
+              <h3 class="subsection-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <span>Historial de Torneos Finalizados</span>
+              </h3>
+              <div id="my-history-registrations" class="my-registrations-list"></div>
+            </div>
           </div>
         </div>
 
@@ -359,9 +495,14 @@
             </button>
           </form>
 
+          <div id="admin-player-session-note" class="alert-box view-hidden" style="background:var(--bg-card-alt);border:1px solid var(--border-strong);font-size:0.8rem;"></div>
+
           <div class="auth-footer-actions">
             <button type="button" id="admin-reset-pass-btn" class="btn-ghost-sm">¿Olvidaste tu contraseña?</button>
-            <button type="button" id="admin-back-public-btn" class="btn-ghost-sm">← Volver a Torneos</button>
+            <button type="button" id="admin-back-public-btn" class="btn-ghost-sm">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Volver a Torneos</span>
+            </button>
           </div>
         </div>
       </section>
@@ -430,7 +571,10 @@
             <div class="card-panel">
               <div class="panel-head-inline">
                 <h3>Cola Rápida de Pagos Pendientes (Semáforo Amarillo)</h3>
-                <button type="button" class="btn-ghost-sm" data-goto-admin-tab="registrations">Ver todos →</button>
+                <button type="button" class="btn-ghost-sm" data-goto-admin-tab="registrations">
+                  <span>Ver todos</span>
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
               </div>
               <div id="admin-overview-pending-list" class="compact-list"></div>
             </div>
@@ -438,7 +582,10 @@
             <div class="card-panel">
               <div class="panel-head-inline">
                 <h3>Estado de Bóvedas de Sala</h3>
-                <button type="button" class="btn-ghost-sm" data-goto-admin-tab="tournaments">Gestionar →</button>
+                <button type="button" class="btn-ghost-sm" data-goto-admin-tab="tournaments">
+                  <span>Gestionar</span>
+                  <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
               </div>
               <div id="admin-overview-vault-list" class="compact-list"></div>
             </div>
@@ -927,9 +1074,12 @@
 
         <div id="reg-autofill-notice" class="autofill-pill view-hidden">
           <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-          Datos del Capitán autocompletados desde tu perfil vinculado
+          <span>Datos del Capitán verificados desde tu cuenta Google (UID protegido contra suplantación)</span>
         </div>
-        <p class="form-hint">El roster (UID y nick) queda fijado al enviar la inscripción. Para corregirlo, contacta al administrador antes del torneo.</p>
+        <p class="form-hint">El roster (UID y nick) queda fijado al enviar la inscripción. Puedes editar tus datos personales desde "Mis Torneos".</p>
+
+        <!-- Barra Cargar Mi Equipo Guardado en 1 Clic (visible en Dúo / Escuadra) -->
+        <div id="reg-saved-team-bar" class="saved-team-quickbar view-hidden"></div>
 
         <!-- Bloque Equipo (visible en Dúo / Escuadra y Tag opcional en Solo) -->
         <div id="reg-team-fields" class="form-grid-2">
@@ -947,11 +1097,15 @@
         <div class="roster-card">
           <div class="roster-card-head">
             <span class="badge badge-neon" id="reg-captain-role-badge">CAPITÁN (JUGADOR 1)</span>
+            <span class="badge" id="reg-cap-lock-pill" title="UID bloqueado por seguridad anti-suplantación">
+              <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <span>UID Verificado</span>
+            </span>
           </div>
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="reg-cap-uid">UID Free Fire *</label>
-              <input type="text" id="reg-cap-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
+              <label for="reg-cap-uid">UID Free Fire (Vinculado) *</label>
+              <input type="text" id="reg-cap-uid" class="input-field font-mono input-locked" placeholder="Ej: 1849203841" inputmode="numeric" readonly required />
             </div>
             <div class="form-field">
               <label for="reg-cap-nick">Nick en Free Fire *</label>
@@ -971,6 +1125,12 @@
 
         <!-- Jugadores Dinámicos según Modalidad (Dúo: J2 | Escuadra: J2, J3, J4 + Suplente J5) -->
         <div id="reg-extra-players-container" class="stack-form"></div>
+
+        <!-- Opción rápida para guardar como plantilla "Mi Equipo" al inscribirse -->
+        <label id="reg-save-roster-wrap" class="checkbox-inline view-hidden">
+          <input type="checkbox" id="reg-save-roster-chk" checked />
+          <span>Guardar este equipo como <strong>"Mi Equipo Habitual"</strong> para próximas inscripciones en 1 clic</span>
+        </label>
 
         <!-- Sección de Pago + Motor OCR (Solo si entryFee > 0) -->
         <div id="reg-payment-section" class="payment-section-box view-hidden">
@@ -1191,7 +1351,7 @@
           <p>Accede al instante a tus torneos, recibe alertas cuando se publique el ID de Sala y consulta la tabla en vivo a pantalla completa.</p>
         </div>
         <div class="pwa-steps-box">
-          <p><strong>Android / Chrome / Edge:</strong> Pulsa el botón de abajo o abre el menú del navegador (⋮) y elige <em>"Instalar aplicación"</em>.</p>
+          <p><strong>Android / Chrome / Edge:</strong> Pulsa el botón de abajo o abre el menú del navegador (<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>) y elige <em>"Instalar aplicación"</em>.</p>
           <p><strong>iPhone / Safari:</strong> Toca el botón <em>Compartir</em> y selecciona <em>"Agregar a inicio"</em>.</p>
         </div>
         <button type="button" id="pwa-trigger-install-btn" class="btn-primary w-full">Instalar GOXCUP Ahora</button>
@@ -1209,6 +1369,80 @@
         <p id="notif-modal-desc">Activa las notificaciones Push para enterarte al segundo cuando el Admin publique el <strong>ID y Contraseña de Sala</strong> o abra nuevos torneos en GOXCUP.</p>
         <button type="button" id="notif-activate-btn" class="btn-primary w-full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg> Activar Notificaciones</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 9. MODAL AUTENTICACIÓN GOOGLE Y VINCULACIÓN ÚNICA DE PERFIL FREE FIRE -->
+  <div id="google-onboarding-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-neon" id="gom-badge">CUENTA OFICIAL GOXCUP</span>
+          <h3 id="gom-title" class="modal-title">Iniciar Sesión con Google</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="gom-close-btn" data-close-modal="google-onboarding-modal" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Paso 1: Solicitar Login con Google -->
+      <div id="gom-login-step" class="modal-body stack-form">
+        <p style="font-size:0.88rem;color:var(--text-secondary);">
+          Para inscribirte a un torneo oficial, proteger tu UID contra suplantaciones y acceder a la Bóveda de Sala, inicia sesión con tu cuenta de Google.
+        </p>
+        <button type="button" id="gom-google-trigger-btn" class="btn-google-auth w-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+      </div>
+
+      <!-- Paso 2: Completar Perfil Free Fire por Única Vez -->
+      <form id="gom-profile-form" class="modal-body stack-form view-hidden">
+        <div id="gom-user-chip" class="google-account-bar"></div>
+        <p class="form-hint">Completa por única vez tus datos oficiales de Free Fire. Tu UID quedará protegido y vinculado exclusivamente a tu cuenta de Google.</p>
+
+        <div class="form-field">
+          <label for="gom-ff-uid">UID de Free Fire (5-15 dígitos) *</label>
+          <input type="text" id="gom-ff-uid" class="input-field font-mono" placeholder="Ej: 1849203841" inputmode="numeric" required />
+        </div>
+
+        <div class="form-field">
+          <label for="gom-ff-nick">Nick en Free Fire *</label>
+          <input type="text" id="gom-ff-nick" class="input-field" placeholder="Ej: GOX•SHADOW" required />
+          <small id="gom-ff-nick-suggestion" class="uid-lookup-hint" aria-live="polite"></small>
+        </div>
+
+        <div class="form-field">
+          <label for="gom-whatsapp">WhatsApp de Contacto *</label>
+          <input type="tel" id="gom-whatsapp" class="input-field font-mono" placeholder="Ej: +51 987654321" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="gom-region">Región *</label>
+            <select id="gom-region" class="input-field" required>
+              <option value="Sudamérica">Sudamérica</option>
+              <option value="EE.UU.">EE.UU.</option>
+              <option value="Norteamérica">Norteamérica</option>
+              <option value="Brasil">Brasil</option>
+              <option value="Europa">Europa</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="gom-country">País *</label>
+            <input type="text" id="gom-country" class="input-field" placeholder="Perú" value="Perú" required />
+          </div>
+        </div>
+
+        <div id="gom-error-box" class="alert-box alert-red view-hidden"></div>
+
+        <button type="submit" id="gom-submit-btn" class="btn-primary w-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 4 4L19 6"/></svg>
+          <span>Vincular UID y Continuar</span>
+        </button>
+      </form>
     </div>
   </div>
 
