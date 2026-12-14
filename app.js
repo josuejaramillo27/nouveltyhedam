@@ -3750,10 +3750,23 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
     renderTournamentFormPrizes();
     renderTournamentFormScoringInputs(OFFICIAL_FF_SCORING);
+    }
+
+    function normalizeOneDecimalPoints(rawVal, fallback = 1) {
+    const num = Number(String(rawVal ?? '').replace(',', '.').trim());
+    if (!Number.isFinite(num) || num < 0) return fallback;
+    const clamped = Math.min(20, num);
+    return Math.floor(clamped * 10 + 1e-9) / 10;
   }
 
   resetTournamentForm();
 
+  const killPointsInput = document.getElementById('tf-kill-points');
+  killPointsInput?.addEventListener('blur', e => {
+    const cleanVal = normalizeOneDecimalPoints(e.target.value, 1);
+    e.target.value = String(cleanVal);
+  });
+  
   document.getElementById('tf-mode')?.addEventListener('change', e => {
     const idVal = document.getElementById('tf-id')?.value;
     if (idVal) return;
@@ -3810,7 +3823,7 @@ document.addEventListener('DOMContentLoaded', () => {
       status: document.getElementById('tf-status').value,
       rules: document.getElementById('tf-rules').value.trim() || DEFAULT_FF_RULES,
       scoringConfig: {
-        killPoints: Math.max(0, Number(document.getElementById('tf-kill-points').value || 1)),
+        killPoints: normalizeOneDecimalPoints(document.getElementById('tf-kill-points').value, 1),
         placementPoints,
         mostKillsBonusEnabled: Boolean(document.getElementById('tf-most-kills-bonus-enabled')?.checked),
         mostKillsBonusPoints: Math.max(0, Number(document.getElementById('tf-most-kills-bonus-points')?.value || 0))
@@ -4711,8 +4724,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = Number(pos || 0);
     const k = Math.max(0, Number(kills || 0));
     const placePts = p > 0 ? Number(sc.placementPoints?.[p] ?? 0) : 0;
-    const killPts = k * Number(sc.killPoints ?? 1);
-    return { placePts, killPts, total: placePts + killPts };
+    const killMult = normalizeOneDecimalPoints(sc.killPoints ?? 1, 1);
+    const killPts = Math.round(k * killMult * 10) / 10;
+    const total = Math.round((placePts + killPts) * 10) / 10;
+    return { placePts, killPts, total };
   }
 
   function renderEditableScoreRows(t) {
